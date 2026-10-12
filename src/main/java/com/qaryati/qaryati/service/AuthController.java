@@ -1,0 +1,58 @@
+﻿
+package com.qaryati.qaryati.service;
+
+import com.qaryati.qaryati.entity.User;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private final AuthService authService;
+    private final JwtService jwtService;
+
+    public AuthController(AuthService authService, JwtService jwtService) {
+    this.authService = authService;
+    this.jwtService = jwtService;
+}
+
+    @PostMapping("/register")
+    public ResponseEntity<String> register(
+            @RequestBody RegisterRequest request) {
+
+        User user = authService.register(
+                request.username(),
+                request.email(),
+                request.password()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body("User registered successfully: " + user.getUsername());
+    }
+
+    public record RegisterRequest(
+            String username,
+            String email,
+            String password
+    ) {}
+
+
+@PostMapping("/login")
+public ResponseEntity<String> login(@RequestBody LoginRequest request) {
+    User user = authService.login(
+            request.username(),
+            request.password()
+    );
+
+    String token = jwtService.generateToken(user.getUsername());
+
+    return ResponseEntity.ok(token);
+}
+
+
+public record LoginRequest(String username, String password) {}
+
+}
