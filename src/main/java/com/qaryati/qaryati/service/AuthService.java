@@ -1,6 +1,6 @@
-﻿
 package com.qaryati.qaryati.service;
 
+import com.qaryati.qaryati.exception.InvalidCredentialsException;
 import com.qaryati.qaryati.entity.User;
 import com.qaryati.qaryati.repository.UserRepository;
 
@@ -48,12 +48,10 @@ public User login(String username, String password) {
 
     User user = userRepository.findByUsername(username)
             .orElseThrow(() ->
-                    new IllegalArgumentException(
-                            "Invalid username or password"));
+                    new InvalidCredentialsException());
 
     if (!passwordEncoder.matches(password, user.getPassword())) {
-        throw new IllegalArgumentException(
-                "Invalid username or password");
+        throw new InvalidCredentialsException();
     }
 
     return user;
