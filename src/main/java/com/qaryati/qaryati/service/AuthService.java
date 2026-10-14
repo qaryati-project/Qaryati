@@ -1,3 +1,4 @@
+
 package com.qaryati.qaryati.service;
 
 import com.qaryati.qaryati.exception.InvalidCredentialsException;
@@ -43,18 +44,20 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-@Transactional(readOnly = true)
-public User login(String username, String password) {
+    @Transactional(readOnly = true)
+    public User login(String username, String password) {
 
-    User user = userRepository.findByUsername(username)
-            .orElseThrow(() ->
-                    new InvalidCredentialsException());
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new InvalidCredentialsException());
 
-    if (!passwordEncoder.matches(password, user.getPassword())) {
-        throw new InvalidCredentialsException();
+        boolean passwordMatches =
+                passwordEncoder.matches(password, user.getPassword());
+
+        if (!passwordMatches) {
+            throw new InvalidCredentialsException();
+        }
+
+        return user;
     }
-
-    return user;
-}
-
 }
