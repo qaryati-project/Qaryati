@@ -11,6 +11,7 @@ import com.qaryati.qaryati.repository.UserRepository;
 import com.qaryati.qaryati.service.JwtService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.MediaType;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -95,6 +96,7 @@ void registerShouldRejectShortPassword() throws Exception {
     mockMvc.perform(post("/api/auth/register")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(invalidRequest))
-            .andExpect(status().isBadRequest());
+           .andExpect(status().isBadRequest())
+.andExpect(jsonPath("$.error").value("Password must be at least 8 characters"));
 }
 }
