@@ -12,8 +12,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.qaryati.qaryati.exception.InvalidCredentialsException;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 
@@ -94,4 +98,46 @@ class AuthControllerTests {
         verify(authService).login("testuser", "correct-password");
         verify(jwtService).generateToken("testuser");
     }
+
+    @Test
+void registerShouldPropagateExceptionWhenRegistrationFails() {
+    when(authService.register(
+            "testuser",
+            "test@example.com",
+            "plain-password"
+    )).thenThrow(new IllegalArgumentException("Username is already taken"));
+
+    AuthController.RegisterRequest request =
+            new AuthController.RegisterRequest(
+                    "testuser",
+                    "test@example.com",
+                    "plain-password"
+            );
+
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> authController.register(request)
+    );
+
+    verify(jwtService, never()).generateToken(anyString());
+}
+
+@Test
+void loginShouldRejectInvalidCredentials() {
+    when(authService.login("testuser", "wrong-password"))
+            .thenThrow(new InvalidCredentialsException());
+
+    AuthController.LoginRequest request =
+            new AuthController.LoginRequest(
+                    "testuser",
+                    "wrong-password"
+            );
+
+    assertThrows(
+            InvalidCredentialsException.class,
+            () -> authController.login(request)
+    );
+
+    verify(jwtService, never()).generateToken(anyString());
+}
 }
