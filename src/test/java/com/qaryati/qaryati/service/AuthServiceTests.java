@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -123,4 +124,51 @@ class AuthServiceTests {
         verify(passwordEncoder, never())
                 .matches(anyString(), anyString());
     }
+    
+@Test
+void registerShouldSaveEncodedPassword() {
+    when(userRepository.findByUsername("newuser"))
+            .thenReturn(Optional.empty());
+    when(userRepository.findByEmail("new@example.com"))
+            .thenReturn(Optional.empty());
+    when(passwordEncoder.encode("plain-password"))
+            .thenReturn("hashed-password");
+
+    when(userRepository.save(any(User.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+    User result = authService.register(
+            "newuser",
+            "new@example.com",
+            "plain-password"
+    );
+
+    assertEquals("hashed-password", result.getPassword());
+    assertNotEquals("plain-password", result.getPassword());
+}
+
+@Test
+void registerShouldAssignEditorRoleByDefault() {
+    when(userRepository.findByUsername("newuser"))
+            .thenReturn(Optional.empty());
+    when(userRepository.findByEmail("new@example.com"))
+            .thenReturn(Optional.empty());
+    when(passwordEncoder.encode("plain-password"))
+            .thenReturn("hashed-password");
+
+    when(userRepository.save(any(User.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+    User result = authService.register(
+            "newuser",
+            "new@example.com",
+            "plain-password"
+    );
+
+    assertEquals(
+            com.qaryati.qaryati.enums.Role.EDITOR,
+            result.getRole()
+    );
+}
+
 }

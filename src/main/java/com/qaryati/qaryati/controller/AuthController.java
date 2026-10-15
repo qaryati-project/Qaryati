@@ -1,4 +1,4 @@
-﻿
+
 package com.qaryati.qaryati.controller;
 
 import com.qaryati.qaryati.entity.User;
