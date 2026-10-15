@@ -98,5 +98,11 @@ void registerShouldRejectShortPassword() throws Exception {
                     .content(invalidRequest))
            .andExpect(status().isBadRequest())
 .andExpect(jsonPath("$.error").value("Password must be at least 8 characters"));
-}
+   }
+
+@Test
+void unknownAuthEndpointShouldRequireAuthentication() throws Exception {
+    mockMvc.perform(get("/api/auth/profile"))
+            .andExpect(status().isUnauthorized());
+   }
 }
