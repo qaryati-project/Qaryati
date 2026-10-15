@@ -1,7 +1,10 @@
 ﻿
-package com.qaryati.qaryati.service;
+package com.qaryati.qaryati.controller;
 
 import com.qaryati.qaryati.entity.User;
+import com.qaryati.qaryati.service.AuthService;
+import com.qaryati.qaryati.service.JwtService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -56,3 +59,4 @@ public ResponseEntity<String> login(@RequestBody LoginRequest request) {
 public record LoginRequest(String username, String password) {}
 
 }
+
