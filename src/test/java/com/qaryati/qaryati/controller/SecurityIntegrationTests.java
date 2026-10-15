@@ -10,6 +10,9 @@ import com.qaryati.qaryati.entity.User;
 import com.qaryati.qaryati.repository.UserRepository;
 import com.qaryati.qaryati.service.JwtService;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.MediaType;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.util.UUID;
 
@@ -61,5 +64,37 @@ void editorShouldNotBeAllowedToApproveVillage() throws Exception {
     mockMvc.perform(post("/api/v1/villages/1/approve")
                     .header("Authorization", "Bearer " + token))
             .andExpect(status().isForbidden());
+}
+
+@Test
+void registerShouldRejectInvalidEmail() throws Exception {
+    String invalidRequest = """
+            {
+                "username": "testuser",
+                "email": "invalid-email",
+                "password": "password123"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(invalidRequest))
+            .andExpect(status().isBadRequest());
+     }
+
+     @Test
+void registerShouldRejectShortPassword() throws Exception {
+    String invalidRequest = """
+            {
+                "username": "testuser",
+                "email": "test@example.com",
+                "password": "123"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(invalidRequest))
+            .andExpect(status().isBadRequest());
 }
 }
