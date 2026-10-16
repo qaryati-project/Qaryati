@@ -82,6 +82,159 @@ class VillageWorkflowSecurityTests {
         assertEquals(VillageStatus.APPROVED, result.getStatus());
     }
 
+    
+@Test
+void userCannotSubmitVillageForReview() {
+    authenticateAs("ROLE_USER");
+
+    assertThrows(
+            AccessDeniedException.class,
+            () -> villageWorkflowService.submitForReview(village.getId())
+    );
+
+    assertEquals(
+            VillageStatus.DRAFT,
+            villageRepository.findById(village.getId())
+                    .orElseThrow()
+                    .getStatus()
+    );
+}
+
+
+@Test
+void userCannotApproveVillage() {
+    village.setStatus(VillageStatus.PENDING_REVIEW);
+    village = villageRepository.saveAndFlush(village);
+
+    authenticateAs("ROLE_USER");
+
+    Long villageId = village.getId();
+
+    assertThrows(
+            AccessDeniedException.class,
+            () -> villageWorkflowService.approve(villageId)
+    );
+
+    assertEquals(
+            VillageStatus.PENDING_REVIEW,
+            villageRepository.findById(villageId)
+                    .orElseThrow()
+                    .getStatus()
+    );
+}
+
+
+@Test
+void userCannotRejectVillage() {
+    village.setStatus(VillageStatus.PENDING_REVIEW);
+    village = villageRepository.saveAndFlush(village);
+
+    authenticateAs("ROLE_USER");
+
+    Long villageId = village.getId();
+
+    assertThrows(
+            AccessDeniedException.class,
+            () -> villageWorkflowService.reject(villageId)
+    );
+
+    assertEquals(
+            VillageStatus.PENDING_REVIEW,
+            villageRepository.findById(villageId)
+                    .orElseThrow()
+                    .getStatus()
+    );
+}
+
+
+@Test
+void userCannotReturnVillageToDraft() {
+    village.setStatus(VillageStatus.REJECTED);
+    village = villageRepository.saveAndFlush(village);
+
+    authenticateAs("ROLE_USER");
+
+    Long villageId = village.getId();
+
+    assertThrows(
+            AccessDeniedException.class,
+            () -> villageWorkflowService.returnToDraft(villageId)
+    );
+
+    assertEquals(
+            VillageStatus.REJECTED,
+            villageRepository.findById(villageId)
+                    .orElseThrow()
+                    .getStatus()
+    );
+}
+
+
+@Test
+void adminCanSubmitVillageForReview() {
+    authenticateAs("ROLE_ADMIN");
+
+    Village result =
+            villageWorkflowService.submitForReview(village.getId());
+
+    assertEquals(
+            VillageStatus.PENDING_REVIEW,
+            result.getStatus()
+    );
+}
+
+
+@Test
+void adminCanApproveVillage() {
+    village.setStatus(VillageStatus.PENDING_REVIEW);
+    village = villageRepository.saveAndFlush(village);
+
+    authenticateAs("ROLE_ADMIN");
+
+    Village result =
+            villageWorkflowService.approve(village.getId());
+
+    assertEquals(
+            VillageStatus.APPROVED,
+            result.getStatus()
+    );
+}
+
+
+@Test
+void adminCanRejectVillage() {
+    village.setStatus(VillageStatus.PENDING_REVIEW);
+    village = villageRepository.saveAndFlush(village);
+
+    authenticateAs("ROLE_ADMIN");
+
+    Village result =
+            villageWorkflowService.reject(village.getId());
+
+    assertEquals(
+            VillageStatus.REJECTED,
+            result.getStatus()
+    );
+}
+
+
+@Test
+void adminCanReturnVillageToDraft() {
+    village.setStatus(VillageStatus.REJECTED);
+    village = villageRepository.saveAndFlush(village);
+
+    authenticateAs("ROLE_ADMIN");
+
+    Village result =
+            villageWorkflowService.returnToDraft(village.getId());
+
+    assertEquals(
+            VillageStatus.DRAFT,
+            result.getStatus()
+    );
+}
+
+
     private void authenticateAs(String role) {
         var authentication =
                 new UsernamePasswordAuthenticationToken(

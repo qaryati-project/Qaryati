@@ -147,12 +147,15 @@ void registerShouldSaveEncodedPassword() {
     assertNotEquals("plain-password", result.getPassword());
 }
 
+
 @Test
-void registerShouldAssignEditorRoleByDefault() {
+void registerShouldAssignUserRoleByDefault() {
     when(userRepository.findByUsername("newuser"))
             .thenReturn(Optional.empty());
+
     when(userRepository.findByEmail("new@example.com"))
             .thenReturn(Optional.empty());
+
     when(passwordEncoder.encode("plain-password"))
             .thenReturn("hashed-password");
 
@@ -166,9 +169,10 @@ void registerShouldAssignEditorRoleByDefault() {
     );
 
     assertEquals(
-            com.qaryati.qaryati.enums.Role.EDITOR,
+            com.qaryati.qaryati.enums.Role.USER,
             result.getRole()
     );
 }
+
 
 }

@@ -31,7 +31,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private Role role = Role.EDITOR;
+    private Role role = Role.USER;
 
     public User() {
     }
@@ -40,7 +40,7 @@ public class User {
         this.username = username;
         this.email = email;
         this.password = password;
-        this.role = Role.EDITOR;
+        this.role = Role.USER;
     }
 
     public Long getId() {
