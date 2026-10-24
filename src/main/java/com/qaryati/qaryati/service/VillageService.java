@@ -1,0 +1,222 @@
+
+package com.qaryati.qaryati.service;
+
+import com.qaryati.qaryati.entity.Village;
+import com.qaryati.qaryati.enums.VillageStatus;
+import com.qaryati.qaryati.repository.VillageRepository;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import com.qaryati.qaryati.exception.VillageNotFoundException;
+import com.qaryati.qaryati.entity.Village;
+import com.qaryati.qaryati.dto.VillageRequest;
+@Service
+
+
+public class VillageService {
+
+    private final VillageRepository villageRepository;
+
+    public VillageService(VillageRepository villageRepository) {
+        this.villageRepository = villageRepository;
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR')")
+    public Village createVillage(Village village) {
+
+        if (village.getId() != null) {
+            throw new IllegalArgumentException(
+                    "New village must not have an ID"
+            );
+        }
+
+        if (village.getNameAr() == null
+                || village.getNameAr().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Arabic village name is required"
+            );
+        }
+
+        if (village.getSlug() == null
+                || village.getSlug().isBlank()) {
+            throw new IllegalArgumentException(
+                    "Village slug is required"
+            );
+        }
+
+        if (villageRepository.findBySlug(village.getSlug()).isPresent()) {
+            throw new IllegalArgumentException(
+                    "Village slug already exists"
+            );
+        }
+
+        village.setStatus(VillageStatus.DRAFT);
+
+        return villageRepository.save(village);
+    }
+    
+@Transactional(readOnly = true)
+@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER')")
+public Page<Village> getVillages(
+        String name,
+        String governorate,
+        int page,
+        int size,
+        String sortBy,
+        String direction) {
+
+    if (page < 0 || size < 1 || size > 100) {
+        throw new IllegalArgumentException(
+                "Invalid page number or page size"
+        );
+    }
+
+    if (sortBy == null || !java.util.Set.of(
+            "nameAr", "nameEn", "governorate", "createdAt"
+    ).contains(sortBy)) {
+        throw new IllegalArgumentException(
+                "Invalid sorting field"
+        );
+    }
+
+    Sort.Direction sortDirection =
+            "desc".equalsIgnoreCase(direction)
+                    ? Sort.Direction.DESC
+                    : Sort.Direction.ASC;
+
+    Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(sortDirection, sortBy)
+    );
+
+    boolean hasName = name != null && !name.isBlank();
+    boolean hasGovernorate =
+            governorate != null && !governorate.isBlank();
+if (hasName && hasGovernorate) {
+    return villageRepository.searchByAllNamesAndGovernorate(
+            name.trim(),
+            governorate.trim(),
+            pageable
+    );
+}
+
+    if (hasName) {
+    return villageRepository.searchByAllNames(
+            name.trim(),
+            pageable
+    );
+}
+
+    if (hasGovernorate) {
+        return villageRepository
+                .findByGovernorateIgnoreCase(
+                        governorate.trim(),
+                        pageable
+                );
+    }
+
+    return villageRepository.findAll(pageable);
+}
+
+
+
+
+
+@Transactional(readOnly = true)
+@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER')")
+public Village getVillageById(Long villageId) {
+
+    return villageRepository.findById(villageId)
+            .orElseThrow(() ->
+                    new VillageNotFoundException(villageId)
+            );
+}
+
+
+@Transactional
+@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR')")
+public Village updateVillage(Long villageId, Village updatedVillage) {
+
+    Village existingVillage = villageRepository.findById(villageId)
+            .orElseThrow(() -> new VillageNotFoundException(villageId));
+
+    if (existingVillage.getStatus() != VillageStatus.DRAFT
+            && existingVillage.getStatus() != VillageStatus.REJECTED) {
+        throw new IllegalStateException(
+                "Only DRAFT or REJECTED villages can be edited"
+        );
+    }
+
+    if (updatedVillage.getNameAr() == null
+            || updatedVillage.getNameAr().isBlank()) {
+        throw new IllegalArgumentException(
+                "Arabic village name is required"
+        );
+    }
+
+    if (updatedVillage.getSlug() == null
+            || updatedVillage.getSlug().isBlank()) {
+        throw new IllegalArgumentException(
+                "Village slug is required"
+        );
+    }
+
+    String newSlug = updatedVillage.getSlug().trim();
+
+    villageRepository.findBySlug(newSlug)
+            .ifPresent(village -> {
+                if (!village.getId().equals(villageId)) {
+                    throw new IllegalArgumentException(
+                            "Village slug already exists"
+                    );
+                }
+            });
+
+    existingVillage.setNameAr(updatedVillage.getNameAr().trim());
+    existingVillage.setNameEn(updatedVillage.getNameEn());
+    existingVillage.setSlug(newSlug);
+    existingVillage.setDescription(updatedVillage.getDescription());
+    existingVillage.setGovernorate(updatedVillage.getGovernorate());
+    existingVillage.setMunicipality(updatedVillage.getMunicipality());
+    existingVillage.setLatitude(updatedVillage.getLatitude());
+    existingVillage.setLongitude(updatedVillage.getLongitude());
+    existingVillage.setOldNames(updatedVillage.getOldNames());
+    existingVillage.setNameOrigin(updatedVillage.getNameOrigin());
+
+    return villageRepository.save(existingVillage);
+}
+
+
+@Transactional
+@PreAuthorize("hasRole('ADMIN')")
+public void deleteVillage(Long villageId) {
+
+    Village village = villageRepository.findById(villageId)
+            .orElseThrow(() ->
+                    new VillageNotFoundException(villageId)
+            );
+
+    if (village.getStatus() != VillageStatus.DRAFT
+            && village.getStatus() != VillageStatus.REJECTED) {
+        throw new IllegalStateException(
+                "Only DRAFT or REJECTED villages can be deleted"
+        );
+    }
+
+    villageRepository.delete(village);
+}
+
+
+
+
+
+
+
+}
