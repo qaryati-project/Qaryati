@@ -1,3 +1,4 @@
+
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import './Login.css'
@@ -62,95 +63,150 @@ function Register() {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-brand">
-        <h1>Qaryati</h1>
-        <p>Our Villages, Our Identity</p>
-      </div>
+    <main className="login-page register-page">
 
-      <div className="login-container">
-        <h1>Create Your Account</h1>
-        <p>Join Qaryati and explore our heritage</p>
+      {/* Header */}
+      <header className="login-header">
+        <Link to="/login" className="login-logo">
+          <span className="login-logo-icon" aria-hidden="true">
+            ⌂
+          </span>
+          Qaryati
+        </Link>
 
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="register-username">Username</label>
-            <input
-              id="register-username"
-              type="text"
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder="Choose a username"
-              autoComplete="username"
-              required
-            />
-          </div>
+        <span className="login-header-caption">
+          Our Villages, Our Heritage
+        </span>
+      </header>
 
-          <div>
-            <label htmlFor="register-email">Email</label>
-            <input
-              id="register-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
-              autoComplete="email"
-              required
-            />
-          </div>
+      {/* Main content */}
+      <section className="login-content">
 
-          <div>
-            <label htmlFor="register-password">Password</label>
-            <input
-              id="register-password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Create a password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-          </div>
+        {/* Left side */}
+        <div className="login-brand">
+          <span className="login-eyebrow">
+            BE PART OF OUR STORY
+          </span>
 
-          <div>
-            <label htmlFor="register-confirm-password">
-              Confirm Password
-            </label>
-            <input
-              id="register-confirm-password"
-              type="password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Confirm your password"
-              autoComplete="new-password"
-              required
-            />
-          </div>
+          <h1>Join Qaryati</h1>
+          <h2>Discover. Preserve. Connect.</h2>
 
-          {error && (
-            <p role="alert" className="error-message">
-              {error}
+          <p>
+            Be part of a community that celebrates our villages,
+            shares their stories, and preserves our heritage
+            for future generations.
+          </p>
+        </div>
+
+        {/* Registration card */}
+        <div className="login-container">
+
+          <div className="login-card-heading">
+            <span className="login-card-eyebrow">
+              GET STARTED
+            </span>
+
+            <h1>Create an Account</h1>
+
+            <p>
+              Join Qaryati and start exploring our heritage.
             </p>
-          )}
+          </div>
 
-          {success && (
-            <p role="status" className="success-message">
-              {success}
-            </p>
-          )}
+          <form onSubmit={handleSubmit}>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Creating account...' : 'Create Account'}
-          </button>
-        </form>
+            <div className="login-field">
+              <label htmlFor="register-username">
+                Username
+              </label>
+              <input
+                id="register-username"
+                type="text"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="Choose a username"
+                autoComplete="username"
+                required
+              />
+            </div>
 
-        <p>
-  Already have an account?{' '}
-  <Link to="/login">Login</Link>
-</p>
-      </div>
-    </div>
+            <div className="login-field">
+              <label htmlFor="register-email">
+                Email
+              </label>
+              <input
+                id="register-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Enter your email"
+                autoComplete="email"
+                required
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="register-password">
+                Password
+              </label>
+              <input
+                id="register-password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Create a password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="register-confirm-password">
+                Confirm Password
+              </label>
+              <input
+                id="register-confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Confirm your password"
+                autoComplete="new-password"
+                required
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className="error-message">
+                {error}
+              </p>
+            )}
+
+            {success && (
+              <p role="status" className="success-message">
+                {success}
+              </p>
+            )}
+
+            <button type="submit" disabled={loading}>
+              {loading ? 'Creating account...' : 'Create Account'}
+            </button>
+
+          </form>
+
+          <p className="login-register-link">
+            Already have an account?{' '}
+            <Link to="/login">Sign In</Link>
+          </p>
+
+        </div>
+      </section>
+
+      <footer className="login-footer">
+        Discover • Preserve • Connect
+      </footer>
+
+    </main>
   )
 }
 

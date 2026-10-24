@@ -1,9 +1,11 @@
+
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import './Login.css'
 
 function Login() {
   const navigate = useNavigate()
+
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -43,8 +45,8 @@ function Login() {
 
       setSuccess('Login successful!')
       setPassword('')
-      navigate('/home', { replace: true })
 
+      navigate('/home', { replace: true })
     } catch (error) {
       setError(error.message)
     } finally {
@@ -53,70 +55,143 @@ function Login() {
   }
 
   return (
-    <div className="login-page">
+    <main className="login-page">
 
-      {/* Left side: Qaryati branding */}
-      <div className="login-brand">
-        <h1>Qaryati</h1>
-        <p>Our Villages, Our Identity</p>
-      </div>
+      {/* Qaryati header */}
+      <header className="login-header">
+        <Link to="/login" className="login-logo">
+          <span className="login-logo-icon" aria-hidden="true">
+            ⌂
+          </span>
+          Qaryati
+        </Link>
 
-      {/* Right side: Login form */}
-      <div className="login-container">
-        <h1>Welcome to Qaryati</h1>
-        <p>Sign in to your account</p>
+        <span className="login-header-caption">
+          Our Villages, Our Heritage
+        </span>
+      </header>
 
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="username">Username</label>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder="Enter your username"
-              autoComplete="username"
-              required
-            />
+      {/* Main content */}
+      <section className="login-content">
+
+        {/* Left side: Qaryati branding */}
+        <div className="login-brand">
+          <span className="login-eyebrow">
+            WELCOME TO QARYATI
+          </span>
+
+          <h1>Explore Our Villages</h1>
+
+          <h2>Preserve Our Heritage</h2>
+
+          <p>
+            Discover the stories, traditions, and beauty of
+            our villages. Every village has a story worth sharing.
+          </p>
+        </div>
+
+        {/* Right side: Login form */}
+        <div className="login-container">
+
+          <div className="login-card-heading">
+            <span className="login-card-eyebrow">
+              WELCOME BACK
+            </span>
+
+            <h1>Sign In</h1>
+
+            <p>
+              Log in to your account to continue exploring.
+            </p>
           </div>
 
-          <div>
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              required
-            />
-          </div>
+          <form onSubmit={handleSubmit}>
 
-          {error && (
-            <p role="alert" className="error-message">
-              {error}
-            </p>
-          )}
+            {/* Username */}
+            <div className="login-field">
+              <label htmlFor="username">
+                Username
+              </label>
 
-          {success && (
-            <p role="status" className="success-message">
-              {success}
-            </p>
-          )}
+              <input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(event) =>
+                  setUsername(event.target.value)
+                }
+                placeholder="Enter your username"
+                autoComplete="username"
+                required
+              />
+            </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
+            {/* Password */}
+            <div className="login-field">
+              <label htmlFor="password">
+                Password
+              </label>
 
-       <p>
-  Don't have an account?{' '}
-  <Link to="/register">Register</Link>
-      </p>
-      </div>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(event) =>
+                  setPassword(event.target.value)
+                }
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+            </div>
 
-    </div>
+            {/* Error message */}
+            {error && (
+              <p
+                role="alert"
+                className="error-message"
+              >
+                {error}
+              </p>
+            )}
+
+            {/* Success message */}
+            {success && (
+              <p
+                role="status"
+                className="success-message"
+              >
+                {success}
+              </p>
+            )}
+
+            {/* Login button */}
+            <button
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+
+          </form>
+
+          {/* Register link */}
+          <p className="login-register-link">
+            Don't have an account?{' '}
+            <Link to="/register">
+              Create an account
+            </Link>
+          </p>
+
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="login-footer">
+        Discover • Preserve • Connect
+      </footer>
+
+    </main>
   )
 }
 
