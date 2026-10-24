@@ -22,16 +22,17 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    
     @Transactional
     public User register(String username, String email, String password) {
 
         if (userRepository.findByUsername(username).isPresent()) {
-            throw new IllegalArgumentException(
+            throw new IllegalStateException(
                     "Username is already taken");
         }
 
         if (userRepository.findByEmail(email).isPresent()) {
-            throw new IllegalArgumentException(
+            throw new IllegalStateException(
                     "Email is already registered");
         }
 
@@ -43,6 +44,7 @@ public class AuthService {
 
         return userRepository.save(user);
     }
+
 
     @Transactional(readOnly = true)
     public User login(String username, String password) {
