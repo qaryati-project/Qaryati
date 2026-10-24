@@ -2,14 +2,30 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
+import ProtectedRoute from './pages/auth/ProtectedRoute'
+import LogoutButton from './pages/auth/LogoutButton'
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Protected routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+  path="/home"
+  element={
+    <div>
+      <h1>Welcome to Qaryati!</h1>
+      <LogoutButton />
+    </div>
+  }
+/>
+        </Route>
       </Routes>
     </BrowserRouter>
   )

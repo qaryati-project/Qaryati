@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import './Login.css'
 
 function Login() {
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -42,6 +43,7 @@ function Login() {
 
       setSuccess('Login successful!')
       setPassword('')
+      navigate('/home', { replace: true })
 
     } catch (error) {
       setError(error.message)
