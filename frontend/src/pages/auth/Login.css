@@ -380,9 +380,8 @@
   .login-card-heading h1 {
     font-size: 32px;
   }
-
+}
   
-/* Register page spacing */
 
 .register-page .login-content {
   padding-top: 40px;
@@ -412,4 +411,82 @@
   }
 }
 
+
+/* Fit Login and Register into the viewport on desktop */
+
+@media (min-width: 901px) and (min-height: 700px) {
+  .login-page {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .login-header {
+    min-height: 70px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  .login-content {
+    flex: 1;
+    min-height: 0;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .login-footer {
+    padding: 12px 20px;
+    flex-shrink: 0;
+  }
+
+  .login-container {
+    padding-top: 26px;
+    padding-bottom: 26px;
+  }
+
+  .login-card-heading {
+    margin-bottom: 20px;
+  }
+
+  .login-container form {
+    gap: 14px;
+  }
+
+  .login-field {
+    gap: 6px;
+  }
+
+  .login-field input {
+    padding: 11px 14px;
+  }
+
+  .login-container button[type='submit'] {
+    padding: 12px;
+  }
+
+  .login-register-link {
+    margin-top: 18px;
+  }
+
+  /* Register needs less vertical spacing */
+  .register-page .login-content {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .register-page .login-container {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .register-page .login-card-heading {
+    margin-bottom: 16px;
+  }
+
+  .register-page .login-container form {
+    gap: 12px;
+  }
 }
+
+
+
