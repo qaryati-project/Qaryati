@@ -62,7 +62,7 @@ public class VillageService {
     }
     
 @Transactional(readOnly = true)
-@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER')")
+@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER', 'USER')")
 public Page<Village> getVillages(
         String name,
         String governorate,
@@ -130,7 +130,7 @@ if (hasName && hasGovernorate) {
 
 
 @Transactional(readOnly = true)
-@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER')")
+@PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER', 'USER')")
 public Village getVillageById(Long villageId) {
 
     return villageRepository.findById(villageId)
@@ -220,3 +220,4 @@ public void deleteVillage(Long villageId) {
 
 
 }
+
