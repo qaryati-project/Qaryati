@@ -42,6 +42,11 @@ private VillageStatus status = VillageStatus.DRAFT;
 
     @Column(columnDefinition = "TEXT")
     private String description;
+    @Column(name = "old_names", columnDefinition = "TEXT")
+private String oldNames;
+
+@Column(name = "name_origin", columnDefinition = "TEXT")
+private String nameOrigin;
 
     @Column(length = 150)
     private String governorate;
@@ -162,5 +167,23 @@ public VillageStatus getStatus() {
 public void setStatus(VillageStatus status) {
     this.status = status;
 }
+
+
+public String getOldNames() {
+    return oldNames;
+}
+
+public void setOldNames(String oldNames) {
+    this.oldNames = oldNames;
+}
+
+public String getNameOrigin() {
+    return nameOrigin;
+}
+
+public void setNameOrigin(String nameOrigin) {
+    this.nameOrigin = nameOrigin;
+}
+
 
 }
