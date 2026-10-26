@@ -1,0 +1,71 @@
+
+.villages-page {
+  min-height: 100vh;
+  padding: 48px 24px;
+  background-color: #f8f7f2;
+  color: #243b30;
+}
+
+.villages-page h1 {
+  font-size: 36px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.villages-page > p {
+  text-align: center;
+  color: #66756c;
+  font-size: 17px;
+}
+
+
+.village-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8e0;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px auto;
+  max-width: 650px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.village-card h2 {
+  color: #2f6b4f;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.village-card p {
+  color: #596b60;
+  margin: 8px 0;
+}
+
+.villages-empty {
+  max-width: 500px;
+  margin: 60px auto;
+  padding: 40px 24px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8e0;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+.villages-empty-icon {
+  display: block;
+  font-size: 52px;
+  margin-bottom: 16px;
+}
+
+.villages-empty h2 {
+  color: #2f6b4f;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.villages-empty p {
+  color: #66756c;
+  font-size: 16px;
+  line-height: 1.6;
+}
+

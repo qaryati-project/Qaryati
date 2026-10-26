@@ -1,3 +1,5 @@
+
+import './Villages.css'
 import { useEffect, useState } from 'react'
 import { getVillages } from '../../services/villageService'
 
@@ -22,7 +24,7 @@ function Villages() {
   }, [])
 
   return (
-    <main>
+   <main className="villages-page">
       <h1>Explore Palestinian Villages</h1>
       <p>Discover the names and heritage of our villages.</p>
 
@@ -31,11 +33,15 @@ function Villages() {
       {error && <p role="alert">{error}</p>}
 
       {!loading && !error && villages.length === 0 && (
-        <p>No villages found.</p>
-      )}
+  <div className="villages-empty">
+    <span className="villages-empty-icon">🏘️</span>
+    <h2>No villages available yet</h2>
+    <p>Our Palestinian villages will appear here soon.</p>
+  </div>
+)}
 
       {!loading && !error && villages.map((village) => (
-        <article key={village.id}>
+       <article key={village.id} className="village-card">
           <h2>{village.nameAr}</h2>
           <p>English name: {village.nameEn}</p>
           <p>Governorate: {village.governorate}</p>
