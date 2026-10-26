@@ -1,20 +1,20 @@
+
 package com.qaryati.qaryati.service;
 
 import com.qaryati.qaryati.entity.Village;
 import com.qaryati.qaryati.enums.VillageStatus;
-import com.qaryati.qaryati.repository.VillageRepository;
 import com.qaryati.qaryati.exception.VillageNotFoundException;
-
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.qaryati.qaryati.repository.VillageRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class VillageService {
@@ -28,7 +28,6 @@ public class VillageService {
     @Transactional
     @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR')")
     public Village createVillage(Village village) {
-
         if (village.getId() != null) {
             throw new IllegalArgumentException(
                     "New village must not have an ID"
@@ -56,7 +55,6 @@ public class VillageService {
         }
 
         village.setStatus(VillageStatus.DRAFT);
-
         return villageRepository.save(village);
     }
 
@@ -96,20 +94,17 @@ public class VillageService {
         );
 
         boolean hasName = name != null && !name.isBlank();
-
         boolean hasGovernorate =
                 governorate != null && !governorate.isBlank();
 
         if (isRegularUser()) {
-
-           return villageRepository.searchByStatusAndFilters(
-             VillageStatus.APPROVED,
-             hasName ? name.trim() : "",
-             hasGovernorate ? governorate.trim() : "",
-             pageable
-               );
+            return villageRepository.searchByStatusAndFilters(
+                    VillageStatus.APPROVED,
+                    hasName ? name.trim() : "",
+                    hasGovernorate ? governorate.trim() : "",
+                    pageable
+            );
         }
-
 
         if (hasName && hasGovernorate) {
             return villageRepository.searchByAllNamesAndGovernorate(
@@ -139,7 +134,6 @@ public class VillageService {
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER', 'USER')")
     public Village getVillageById(Long villageId) {
-
         Village village = villageRepository.findById(villageId)
                 .orElseThrow(() ->
                         new VillageNotFoundException(villageId)
@@ -147,7 +141,6 @@ public class VillageService {
 
         if (isRegularUser()
                 && village.getStatus() != VillageStatus.APPROVED) {
-
             throw new VillageNotFoundException(villageId);
         }
 
@@ -167,7 +160,6 @@ public class VillageService {
 
         if (existingVillage.getStatus() != VillageStatus.DRAFT
                 && existingVillage.getStatus() != VillageStatus.REJECTED) {
-
             throw new IllegalStateException(
                     "Only DRAFT or REJECTED villages can be edited"
             );
@@ -175,7 +167,6 @@ public class VillageService {
 
         if (updatedVillage.getNameAr() == null
                 || updatedVillage.getNameAr().isBlank()) {
-
             throw new IllegalArgumentException(
                     "Arabic village name is required"
             );
@@ -183,7 +174,6 @@ public class VillageService {
 
         if (updatedVillage.getSlug() == null
                 || updatedVillage.getSlug().isBlank()) {
-
             throw new IllegalArgumentException(
                     "Village slug is required"
             );
@@ -193,7 +183,6 @@ public class VillageService {
 
         villageRepository.findBySlug(newSlug)
                 .ifPresent(village -> {
-
                     if (!village.getId().equals(villageId)) {
                         throw new IllegalArgumentException(
                                 "Village slug already exists"
@@ -218,7 +207,6 @@ public class VillageService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteVillage(Long villageId) {
-
         Village village = villageRepository.findById(villageId)
                 .orElseThrow(() ->
                         new VillageNotFoundException(villageId)
@@ -226,7 +214,6 @@ public class VillageService {
 
         if (village.getStatus() != VillageStatus.DRAFT
                 && village.getStatus() != VillageStatus.REJECTED) {
-
             throw new IllegalStateException(
                     "Only DRAFT or REJECTED villages can be deleted"
             );
@@ -236,7 +223,6 @@ public class VillageService {
     }
 
     private boolean isRegularUser() {
-
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
