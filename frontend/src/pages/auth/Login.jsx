@@ -46,7 +46,7 @@ function Login() {
       setSuccess('Login successful!')
       setPassword('')
 
-      navigate('/home', { replace: true })
+    navigate('/villages', { replace: true })
     } catch (error) {
       setError(error.message)
     } finally {
