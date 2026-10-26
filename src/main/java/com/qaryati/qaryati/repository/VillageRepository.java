@@ -55,4 +55,36 @@ Page<Village> searchByAllNamesAndGovernorate(
             Pageable pageable
     );
 
+    Page<Village> findByStatus(
+        com.qaryati.qaryati.enums.VillageStatus status,
+        Pageable pageable
+);
+
+@org.springframework.data.jpa.repository.Query("""
+    SELECT v FROM Village v
+    WHERE v.status = :status
+    AND (
+        :name = ''
+        OR LOWER(v.nameAr) LIKE LOWER(CONCAT('%', :name, '%'))
+        OR LOWER(v.nameEn) LIKE LOWER(CONCAT('%', :name, '%'))
+        OR LOWER(v.oldNames) LIKE LOWER(CONCAT('%', :name, '%'))
+    )
+    AND (
+        :governorate = ''
+        OR LOWER(v.governorate) = LOWER(:governorate)
+    )
+    """)
+Page<Village> searchByStatusAndFilters(
+        @org.springframework.data.repository.query.Param("status")
+        com.qaryati.qaryati.enums.VillageStatus status,
+
+        @org.springframework.data.repository.query.Param("name")
+        String name,
+
+        @org.springframework.data.repository.query.Param("governorate")
+        String governorate,
+
+        Pageable pageable
+);
+
 }
