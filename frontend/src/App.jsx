@@ -5,7 +5,7 @@ import Register from './pages/auth/Register'
 import ProtectedRoute from './pages/auth/ProtectedRoute'
 import LogoutButton from './pages/auth/LogoutButton'
 import Villages from './pages/villages/Villages'
-
+import VillageDetails from './pages/villages/VillageDetails'
 
 function App() {
   return (
@@ -19,6 +19,7 @@ function App() {
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
         <Route path="/villages" element={<Villages />} />
+        <Route path="/villages/:id" element={<VillageDetails />} />
           <Route
   path="/home"
   element={

@@ -493,3 +493,335 @@
   }
 }
 
+.village-view-btn {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 12px 22px;
+  background: #234a35;
+  color: #ffffff;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.village-view-btn:hover {
+  background: #426b4a;
+}
+
+.village-view-btn:focus-visible {
+  outline: 3px solid #8eb89b;
+  outline-offset: 3px;
+}
+
+/* New dark green heritage hero */
+.villages-page .villages-hero {
+  background:
+    linear-gradient(
+      rgba(20, 53, 37, 0.72),
+      rgba(20, 53, 37, 0.78)
+    ),
+    url('/images/village-bg.png') center/cover no-repeat;
+
+  border: none;
+  padding: 100px 30px;
+  border-radius: 24px;
+}
+
+.villages-page .villages-hero h1,
+.villages-page .villages-hero h1 span {
+  color: #ffffff;
+}
+
+.villages-page .villages-hero p {
+  color: #f1eee4;
+}
+
+.villages-page .villages-hero-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.villages-page .villages-hero-decoration {
+  color: #e1e8d4;
+}
+
+/* Search and filter layout */
+.villages-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 35px auto 45px;
+}
+
+.villages-controls .villages-search,
+.villages-controls .villages-filter {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.villages-controls .villages-search input,
+.villages-controls .villages-filter select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .villages-controls {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Full-page heritage background */
+.villages-page {
+  min-height: 100vh;
+
+  background:
+    linear-gradient(
+      rgba(248, 245, 237, 0.76),
+      rgba(248, 245, 237, 0.76)
+    ),
+    url('/images/village-bg.png') center center / cover no-repeat;
+
+  background-attachment: fixed;
+}
+
+/* Remove the separate hero background */
+.villages-page .villages-hero {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 65px 24px 45px;
+}
+
+/* Dark green heading like the Login page */
+.villages-page .villages-hero h1,
+.villages-page .villages-hero h1 span {
+  color: #173c2d;
+}
+
+.villages-page .villages-hero p {
+  color: #365b43;
+}
+
+.villages-page .villages-hero-badge {
+  background: rgba(255, 255, 255, 0.65);
+  color: #234a35;
+}
+
+.villages-page .villages-hero-decoration {
+  color: #426b4a;
+}
+
+@media (max-width: 700px) {
+  .villages-page {
+    background-attachment: scroll;
+  }
+}
+
+/* Align search and governorate filter */
+.villages-controls {
+  align-items: end;
+}
+
+.villages-controls .villages-search {
+  margin: 0;
+}
+
+.villages-controls .villages-filter {
+  margin: 0;
+}
+
+.villages-controls .villages-filter label {
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .villages-controls {
+    align-items: stretch;
+  }
+}
+
+/* Full-width page background */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+.villages-page {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 40px 24px 80px;
+
+  background:
+  linear-gradient(
+    rgba(248, 245, 237, 0.45),
+    rgba(248, 245, 237, 0.45)
+  ),
+  url('/images/village-bg.png') center center / cover no-repeat;
+
+  background-attachment: fixed;
+}
+
+/* Align search and filter inputs */
+.villages-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: end;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 35px auto 45px;
+}
+
+.villages-controls .villages-search,
+.villages-controls .villages-filter {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.villages-controls .villages-search {
+  align-self: end;
+  padding-bottom: 0;
+}
+
+.villages-controls .villages-filter {
+  gap: 10px;
+}
+
+.villages-controls .villages-search input,
+.villages-controls .villages-filter select {
+  height: 64px;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.villages-controls .villages-filter label {
+  text-align: left;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+  .villages-page {
+    padding: 24px 16px 60px;
+    background-attachment: scroll;
+  }
+
+  .villages-controls {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Governorate filter title */
+.villages-controls .villages-filter label {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #173c2d;
+  margin-bottom: 6px;
+}
+
+/* Search and Filter Titles */
+.villages-controls .villages-search label,
+.villages-controls .villages-filter label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  font-size: 18px;
+  font-weight: 700;
+  color: #173c2d;
+  text-align: center;
+  margin: 0;
+}
+
+/* Search Layout */
+.villages-controls .villages-search {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+.villages-search-field {
+  position: relative;
+  width: 100%;
+}
+
+.villages-search-field input {
+  width: 100%;
+  height: 64px;
+  box-sizing: border-box;
+}
+
+
+.villages-search-field .villages-clear-btn {
+  top: 50%;
+  right: 14px;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+
+.villages-controls .villages-filter {
+  gap: 10px;
+}
+
+.villages-controls .villages-filter select {
+  height: 64px;
+}
+
+/* Village card image */
+.village-card-image {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 20px 20px 0 0;
+}
+
+/* Village card with full-width image */
+
+.villages-grid .village-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+/* Village image */
+.villages-grid .village-card-image {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+/* Village Arabic name */
+.villages-grid .village-card h2 {
+  margin: 24px 24px 8px;
+}
+
+/* Village English name */
+.villages-grid .village-card-english {
+  margin: 0 24px;
+}
+
+/* Village information and button */
+.villages-grid .village-card-footer {
+  margin: 24px 24px 0;
+  padding: 18px 0 24px;
+}
