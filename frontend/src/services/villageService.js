@@ -35,3 +35,25 @@ export async function getVillages({
 
   return response.json()
 }
+
+export async function getVillageById(id) {
+  const token = sessionStorage.getItem('token')
+
+  const response = await fetch(`/api/v1/villages/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 401
+        ? 'Your session has expired. Please log in again.'
+        : response.status === 404
+          ? 'Village not found.'
+          : 'Failed to load village details.'
+    )
+  }
+
+  return response.json()
+}

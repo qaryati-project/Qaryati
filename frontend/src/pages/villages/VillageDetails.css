@@ -1,0 +1,692 @@
+.village-details-page {
+  min-height: 100vh;
+  background: #f8f5ed;
+  color: #234a35;
+  padding-bottom: 70px;
+}
+
+.village-details-hero {
+  background: linear-gradient(135deg, #234a35, #426b4a);
+  color: white;
+  text-align: center;
+  padding: 85px 24px;
+}
+
+.village-details-hero h1 {
+  font-size: clamp(40px, 6vw, 64px);
+  margin: 0 0 12px;
+}
+
+.village-details-hero h2 {
+  font-size: 25px;
+  font-weight: 400;
+  color: #e1e8d4;
+  margin: 0 0 20px;
+}
+
+.village-details-location {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.village-details-content {
+  max-width: 1100px;
+  margin: 45px auto;
+  padding: 0 24px;
+}
+
+.village-details-card {
+  background: white;
+  padding: 35px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(35, 74, 53, 0.08);
+  margin-bottom: 25px;
+}
+
+.village-details-card h3 {
+  font-size: 26px;
+  margin: 0 0 18px;
+  color: #234a35;
+}
+
+.village-details-card p {
+  font-size: 16px;
+  color: #617266;
+  line-height: 1.9;
+}
+
+.village-details-back {
+  display: inline-block;
+  margin-bottom: 25px;
+  padding: 12px 24px;
+  background: #234a35;
+  color: white;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.village-details-back:hover {
+  background: #426b4a;
+}
+
+@media (max-width: 600px) {
+  .village-details-hero {
+    padding: 55px 18px;
+  }
+
+  .village-details-card {
+    padding: 24px;
+  }
+}
+
+.village-details-page .village-details-hero h1 {
+  color: #ffffff;
+}
+
+.village-details-page .village-details-hero h2 {
+  color: #e1e8d4;
+}
+
+/* ==================================
+   Village Details - New Design
+================================== */
+
+/* Page Background */
+.village-details-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(
+      rgba(248, 245, 237, 0.88),
+      rgba(248, 245, 237, 0.88)
+    ),
+    url('/images/village-bg.png') center / cover fixed;
+
+  color: #234a35;
+  padding-bottom: 70px;
+}
+
+/* Hero Section */
+.village-details-page .village-details-hero {
+  position: relative;
+  min-height: 380px;
+  padding: 80px 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #234a35, #426b4a);
+
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Sebastia Hero Image */
+.village-details-page .sebastia-hero {
+  background:
+    linear-gradient(
+      rgba(15, 40, 28, 0.65),
+      rgba(15, 40, 28, 0.72)
+    ),
+    url('/images/sebastia.png') center / cover no-repeat;
+}
+
+.village-details-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Heritage Badge */
+.village-details-badge {
+  display: inline-block;
+  padding: 10px 22px;
+  margin-bottom: 25px;
+
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 30px;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Hero Titles */
+.village-details-page .village-details-hero h1 {
+  font-size: clamp(42px, 6vw, 68px);
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.village-details-page .village-details-hero h2 {
+  font-size: 27px;
+  color: #f0eee4;
+  margin-bottom: 24px;
+}
+
+/* Location Badge */
+.village-details-location {
+  display: inline-block;
+  padding: 12px 24px;
+
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+
+  border-radius: 30px;
+  font-size: 15px;
+}
+
+/* Main Content */
+.village-details-content {
+  max-width: 1100px;
+  margin: 45px auto;
+  padding: 0 24px;
+}
+
+/* Cards */
+.village-details-card {
+  background: rgba(255, 255, 255, 0.96);
+
+  padding: 35px;
+  margin-bottom: 28px;
+
+  border-radius: 22px;
+  border: 1px solid #e1e9df;
+
+  box-shadow: 0 8px 30px rgba(35, 74, 53, 0.08);
+}
+
+.village-details-card h3 {
+  font-size: 26px;
+  color: #234a35;
+  margin-bottom: 22px;
+}
+
+.village-details-card p {
+  font-size: 16px;
+  line-height: 1.9;
+  color: #617266;
+}
+
+/* Village Information Grid */
+.village-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.village-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 22px;
+
+  background: #f4f7f1;
+  border-radius: 15px;
+  border: 1px solid #e4ece0;
+}
+
+.village-info-item span {
+  color: #78877b;
+  font-size: 14px;
+}
+
+.village-info-item strong {
+  color: #234a35;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* Historical Landmarks */
+.village-landmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.village-landmark {
+  padding: 25px 20px;
+
+  background: #f4f7f1;
+  border: 1px solid #e4ece0;
+  border-radius: 18px;
+
+  text-align: center;
+
+  transition: transform 0.25s ease;
+}
+
+.village-landmark:hover {
+  transform: translateY(-5px);
+}
+
+.village-landmark-icon {
+  display: block;
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+
+.village-landmark h4 {
+  color: #234a35;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.village-landmark p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Photo Gallery */
+.village-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.village-gallery img {
+  display: block;
+  width: 100%;
+  height: 230px;
+
+  object-fit: cover;
+  border-radius: 16px;
+
+  transition: transform 0.25s ease;
+}
+
+.village-gallery img:hover {
+  transform: scale(1.02);
+}
+
+/* Location Placeholder */
+.village-map-placeholder {
+  padding: 45px 20px;
+
+  background: #f4f7f1;
+  border: 1px dashed #b7cdb9;
+  border-radius: 18px;
+
+  text-align: center;
+  color: #426b4a;
+}
+
+/* Back Button */
+.village-details-back {
+  display: inline-block;
+  margin-bottom: 28px;
+  padding: 13px 25px;
+
+  background: #234a35;
+  color: #ffffff;
+
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+
+  transition: background 0.2s ease;
+}
+
+.village-details-back:hover {
+  background: #426b4a;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .village-landmarks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .village-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .village-details-page {
+    background-attachment: scroll;
+  }
+
+  .village-details-page .village-details-hero {
+    min-height: 280px;
+    padding: 55px 18px;
+  }
+
+  .village-details-content {
+    padding: 0 16px;
+  }
+
+  .village-details-card {
+    padding: 24px;
+  }
+
+  .village-info-grid,
+  .village-landmarks-grid,
+  .village-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .village-gallery img {
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .village-landmark,
+  .village-gallery img {
+    transition: none;
+  }
+
+  .village-landmark:hover,
+  .village-gallery img:hover {
+    transform: none;
+  }
+}
+
+/* About Village and History Text */
+
+.village-details-card p {
+  line-height: 2;
+  font-size: 16px;
+  color: #526b5a;
+  margin-bottom: 18px;
+}
+
+/* Preserve paragraphs in history text */
+.village-details-card p {
+  white-space: pre-line;
+}
+
+/* ==================================
+   Historical Landmarks With Images
+================================== */
+
+.village-landmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.village-landmark {
+  padding: 0;
+  overflow: hidden;
+
+  background: #f4f7f1;
+  border: 1px solid #e4ece0;
+  border-radius: 18px;
+
+  text-align: center;
+
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.village-landmark:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(35, 74, 53, 0.12);
+}
+
+/* Landmark Image */
+.village-landmark-image {
+  display: block;
+  width: 100%;
+  height: 220px;
+
+  object-fit: cover;
+}
+
+/* Landmark Text */
+.village-landmark-content {
+  padding: 24px 20px;
+}
+
+.village-landmark-content h4 {
+  font-size: 19px;
+  color: #234a35;
+  margin: 0 0 14px;
+}
+
+.village-landmark-content p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #617266;
+  margin: 0;
+}
+
+/* Photo Gallery */
+.village-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.village-gallery img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .village-landmarks-grid,
+  .village-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .village-landmarks-grid,
+  .village-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .village-landmark-image {
+    height: 240px;
+  }
+}
+
+/* ==================================
+   Location & Map
+================================== */
+
+.village-map-container {
+  width: 100%;
+  height: 380px;
+
+  margin-top: 25px;
+
+  overflow: hidden;
+  border-radius: 18px;
+
+  border: 1px solid #dce8dc;
+  box-shadow: 0 6px 20px rgba(35, 74, 53, 0.08);
+}
+
+.village-map-container iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.village-map-link {
+  display: inline-block;
+
+  margin-top: 20px;
+  padding: 12px 24px;
+
+  background: #234a35;
+  color: white;
+
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 600;
+
+  transition: background 0.2s ease;
+}
+
+.village-map-link:hover {
+  background: #426b4a;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .village-map-container {
+    height: 280px;
+  }
+}
+
+/* ==================================
+   Interactive Photo Gallery
+================================== */
+
+.village-gallery-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+
+  background: transparent;
+  cursor: pointer;
+}
+
+.village-gallery-button img {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+
+  transition: transform 0.3s ease;
+}
+
+.village-gallery-button:hover img {
+  transform: scale(1.05);
+}
+
+.village-gallery-button:focus-visible {
+  outline: 3px solid #426b4a;
+  outline-offset: 4px;
+}
+
+/* Lightbox Background */
+.village-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+
+  padding: 30px;
+
+  background: rgba(0, 0, 0, 0.9);
+}
+
+/* Large Image */
+.village-lightbox-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  max-width: 85%;
+}
+
+.village-lightbox-content img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.village-lightbox-content p {
+  color: white;
+  font-size: 16px;
+  margin-top: 15px;
+}
+
+/* Close Button */
+.village-lightbox-close {
+  position: absolute;
+  top: 25px;
+  right: 35px;
+
+  background: transparent;
+  border: none;
+
+  color: white;
+  font-size: 32px;
+
+  cursor: pointer;
+}
+
+/* Navigation Arrows */
+.village-lightbox-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.village-lightbox-arrow:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .village-lightbox {
+    gap: 10px;
+    padding: 15px;
+  }
+
+  .village-lightbox-content {
+    max-width: 75%;
+  }
+
+  .village-lightbox-arrow {
+    width: 35px;
+    height: 35px;
+    font-size: 18px;
+  }
+
+  .village-lightbox-close {
+    top: 15px;
+    right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .village-gallery-button img {
+    transition: none;
+  }
+
+  .village-gallery-button:hover img {
+    transform: none;
+  }
+}
