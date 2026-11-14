@@ -112,6 +112,7 @@ public ResponseEntity<Void> deleteVillage(
         village.setNameOrigin(request.getNameOrigin());
         village.setGovernorate(request.getGovernorate());
         village.setMunicipality(request.getMunicipality());
+        village.setLocationDescription(request.getLocationDescription());
         village.setLatitude(request.getLatitude());
         village.setLongitude(request.getLongitude());
 

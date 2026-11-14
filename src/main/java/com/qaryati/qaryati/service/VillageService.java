@@ -196,6 +196,7 @@ public class VillageService {
         existingVillage.setDescription(updatedVillage.getDescription());
         existingVillage.setGovernorate(updatedVillage.getGovernorate());
         existingVillage.setMunicipality(updatedVillage.getMunicipality());
+        existingVillage.setLocationDescription(updatedVillage.getLocationDescription());
         existingVillage.setLatitude(updatedVillage.getLatitude());
         existingVillage.setLongitude(updatedVillage.getLongitude());
         existingVillage.setOldNames(updatedVillage.getOldNames());
