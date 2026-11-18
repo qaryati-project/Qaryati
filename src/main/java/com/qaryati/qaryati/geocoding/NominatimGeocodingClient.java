@@ -11,7 +11,8 @@ import org.springframework.web.client.RestClient;
 import java.util.Optional;
 
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.LinkedHashMap;
+import java.util.Collections;
 
 @Component
 public class NominatimGeocodingClient implements GeocodingClient {
@@ -19,7 +20,18 @@ public class NominatimGeocodingClient implements GeocodingClient {
     private final RestClient restClient;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final Map<String, GeoCoordinates> cache = new ConcurrentHashMap<>();
+    private static final int MAX_CACHE_SIZE = 500;
+
+private final Map<String, GeoCoordinates> cache =
+        Collections.synchronizedMap(
+                new LinkedHashMap<String, GeoCoordinates>() {
+                    @Override
+                    protected boolean removeEldestEntry(
+                            Map.Entry<String, GeoCoordinates> eldest) {
+                        return size() > MAX_CACHE_SIZE;
+                    }
+                }
+        );
 
     public NominatimGeocodingClient(
             @Value("${geocoding.nominatim.base-url}") String baseUrl) {

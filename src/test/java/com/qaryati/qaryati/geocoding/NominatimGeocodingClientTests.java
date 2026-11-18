@@ -2,6 +2,11 @@ package com.qaryati.qaryati.geocoding;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
+import java.lang.reflect.Field;
+import java.util.Map;
+
+
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpServer;
@@ -183,6 +188,58 @@ void cachesCoordinatesAndAvoidsDuplicateApiRequests() throws Exception {
         assertTrue(secondResult.isPresent());
 
         assertEquals(1, requestCount.get());
+
+    } finally {
+        server.stop(0);
+    }
+}
+
+@Test
+void cacheDoesNotExceedMaximumSize() throws Exception {
+    HttpServer server = HttpServer.create(
+            new InetSocketAddress("127.0.0.1", 0), 0
+    );
+
+    server.createContext("/search", exchange -> {
+        byte[] body = """
+                [{"lat":"32.2205316","lon":"35.2569374"}]
+                """.getBytes(StandardCharsets.UTF_8);
+
+        exchange.getResponseHeaders().set(
+                "Content-Type", "application/json"
+        );
+        exchange.sendResponseHeaders(200, body.length);
+
+        try (var output = exchange.getResponseBody()) {
+            output.write(body);
+        }
+    });
+
+    server.start();
+
+    try {
+        String baseUrl = "http://127.0.0.1:"
+                + server.getAddress().getPort();
+
+        NominatimGeocodingClient client =
+                new NominatimGeocodingClient(baseUrl);
+
+        for (int i = 0; i < 501; i++) {
+            assertTrue(
+                    client.findCoordinates("Village" + i).isPresent()
+            );
+        }
+
+        Field cacheField =
+                NominatimGeocodingClient.class.getDeclaredField("cache");
+
+        cacheField.setAccessible(true);
+
+        Map<?, ?> cache = (Map<?, ?>) cacheField.get(client);
+
+        assertEquals(500, cache.size());
+        assertTrue(!cache.containsKey("village0"));
+        assertTrue(cache.containsKey("village500"));
 
     } finally {
         server.stop(0);
