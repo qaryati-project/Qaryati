@@ -10,12 +10,16 @@ import org.springframework.web.client.RestClient;
 
 import java.util.Optional;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Component
 public class NominatimGeocodingClient implements GeocodingClient {
 
     private final RestClient restClient;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Map<String, GeoCoordinates> cache = new ConcurrentHashMap<>();
 
     public NominatimGeocodingClient(
             @Value("${geocoding.nominatim.base-url}") String baseUrl) {
@@ -34,10 +38,18 @@ public class NominatimGeocodingClient implements GeocodingClient {
     @Override
     public Optional<GeoCoordinates> findCoordinates(String placeName) {
         if (placeName == null || placeName.isBlank()) {
-            return Optional.empty();
-        }
+    return Optional.empty();
+}
 
-        try {
+String cacheKey = placeName.trim().toLowerCase(java.util.Locale.ROOT);
+
+GeoCoordinates cachedCoordinates = cache.get(cacheKey);
+
+if (cachedCoordinates != null) {
+    return Optional.of(cachedCoordinates);
+}
+
+try {
             String response = restClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/search")
@@ -66,7 +78,11 @@ public class NominatimGeocodingClient implements GeocodingClient {
             double longitude = Double.parseDouble(
                     firstResult.get("lon").stringValue());
 
-            return Optional.of(new GeoCoordinates(latitude, longitude));
+            GeoCoordinates coordinates = new GeoCoordinates(latitude, longitude);
+
+cache.put(cacheKey, coordinates);
+
+return Optional.of(coordinates);
 
         } catch (RestClientException e) {
             return Optional.empty();

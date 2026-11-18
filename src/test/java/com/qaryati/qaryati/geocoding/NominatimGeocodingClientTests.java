@@ -2,6 +2,8 @@ package com.qaryati.qaryati.geocoding;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -137,4 +139,54 @@ void returnsEmptyWhenApiReturnsServerError() throws Exception {
         server.stop(0);
     }
 }
+
+@Test
+void cachesCoordinatesAndAvoidsDuplicateApiRequests() throws Exception {
+    AtomicInteger requestCount = new AtomicInteger(0);
+
+    HttpServer server = HttpServer.create(
+            new InetSocketAddress("127.0.0.1", 0), 0
+    );
+
+    server.createContext("/search", exchange -> {
+        requestCount.incrementAndGet();
+
+        String json = """
+                [{"lat":"32.2205316","lon":"35.2569374"}]
+                """;
+
+        byte[] body = json.getBytes(StandardCharsets.UTF_8);
+
+        exchange.getResponseHeaders().set(
+                "Content-Type", "application/json"
+        );
+        exchange.sendResponseHeaders(200, body.length);
+
+        try (var output = exchange.getResponseBody()) {
+            output.write(body);
+        }
+    });
+
+    server.start();
+
+    try {
+        String baseUrl = "http://127.0.0.1:"
+                + server.getAddress().getPort();
+
+        NominatimGeocodingClient client =
+                new NominatimGeocodingClient(baseUrl);
+
+        var firstResult = client.findCoordinates("Nablus");
+        var secondResult = client.findCoordinates("Nablus");
+
+        assertTrue(firstResult.isPresent());
+        assertTrue(secondResult.isPresent());
+
+        assertEquals(1, requestCount.get());
+
+    } finally {
+        server.stop(0);
+    }
+}
+
 }
