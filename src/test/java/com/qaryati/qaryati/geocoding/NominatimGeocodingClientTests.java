@@ -224,18 +224,25 @@ void cacheDoesNotExceedMaximumSize() throws Exception {
         NominatimGeocodingClient client =
                 new NominatimGeocodingClient(baseUrl);
 
-        for (int i = 0; i < 501; i++) {
-            assertTrue(
-                    client.findCoordinates("Village" + i).isPresent()
-            );
-        }
-
         Field cacheField =
-                NominatimGeocodingClient.class.getDeclaredField("cache");
+        NominatimGeocodingClient.class.getDeclaredField("cache");
 
-        cacheField.setAccessible(true);
+cacheField.setAccessible(true);
 
-        Map<?, ?> cache = (Map<?, ?>) cacheField.get(client);
+@SuppressWarnings("unchecked")
+Map<String, GeoCoordinates> cache =
+        (Map<String, GeoCoordinates>) cacheField.get(client);
+
+for (int i = 0; i < 501; i++) {
+    cache.put(
+            "village" + i,
+            new GeoCoordinates(32.2205316, 35.2569374)
+    );
+}
+
+      
+
+        
 
         assertEquals(500, cache.size());
         assertTrue(!cache.containsKey("village0"));
@@ -273,6 +280,54 @@ void returnsEmptyWhenApiReturnsInvalidJson() throws Exception {
                 new NominatimGeocodingClient(baseUrl);
 
         assertTrue(client.findCoordinates("Nablus").isEmpty());
+    } finally {
+        server.stop(0);
+    }
+}
+
+@Test
+void waitsAtLeastOneSecondBetweenApiRequests() throws Exception {
+    HttpServer server = HttpServer.create(
+            new InetSocketAddress("127.0.0.1", 0), 0);
+
+    java.util.List<Long> requestTimes =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    server.createContext("/search", exchange -> {
+        requestTimes.add(System.nanoTime());
+
+        byte[] body = """
+                [{"lat":"32.2205316","lon":"35.2569374"}]
+                """.getBytes(StandardCharsets.UTF_8);
+
+        exchange.getResponseHeaders().set(
+                "Content-Type", "application/json");
+        exchange.sendResponseHeaders(200, body.length);
+
+        try (var output = exchange.getResponseBody()) {
+            output.write(body);
+        }
+    });
+
+    server.start();
+
+    try {
+        String baseUrl = "http://127.0.0.1:"
+                + server.getAddress().getPort();
+
+        NominatimGeocodingClient client =
+                new NominatimGeocodingClient(baseUrl);
+
+        assertTrue(client.findCoordinates("Nablus").isPresent());
+        assertTrue(client.findCoordinates("Ramallah").isPresent());
+
+        assertEquals(2, requestTimes.size());
+
+        long elapsedMillis = java.util.concurrent.TimeUnit.NANOSECONDS
+                .toMillis(requestTimes.get(1) - requestTimes.get(0));
+
+        assertTrue(elapsedMillis >= 950,
+                "Expected at least about one second between requests");
     } finally {
         server.stop(0);
     }

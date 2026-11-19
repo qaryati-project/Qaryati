@@ -21,6 +21,8 @@ public class NominatimGeocodingClient implements GeocodingClient {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private static final int MAX_CACHE_SIZE = 500;
+    private static final long MIN_REQUEST_INTERVAL_MS = 1000;
+    private long lastRequestTime = 0;
 
 private final Map<String, GeoCoordinates> cache =
         Collections.synchronizedMap(
@@ -48,7 +50,7 @@ private final Map<String, GeoCoordinates> cache =
     }
 
     @Override
-    public Optional<GeoCoordinates> findCoordinates(String placeName) {
+    public synchronized Optional<GeoCoordinates> findCoordinates(String placeName) {
         if (placeName == null || placeName.isBlank()) {
     return Optional.empty();
 }
@@ -62,16 +64,23 @@ if (cachedCoordinates != null) {
 }
 
 try {
-            String response = restClient.get()
+    waitForRateLimit();
+
+    String response;
+
+    try {
+        response = restClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/search")
                             .queryParam("q", placeName)
                             .queryParam("format", "json")
                             .queryParam("limit", 1)
                             .build())
-                    .retrieve()
-                    .body(String.class);
-
+                                .retrieve()
+            .body(String.class);
+    } finally {
+        lastRequestTime = System.currentTimeMillis();
+    }
             if (response == null || response.isBlank()) {
                 return Optional.empty();
             }
@@ -101,5 +110,24 @@ return Optional.of(coordinates);
         }
 
     }
+
+    private synchronized void waitForRateLimit() {
+    long currentTime = System.currentTimeMillis();
+    long elapsedTime = currentTime - lastRequestTime;
+
+    if (elapsedTime < MIN_REQUEST_INTERVAL_MS) {
+        long waitTime = MIN_REQUEST_INTERVAL_MS - elapsedTime;
+
+        try {
+            Thread.sleep(waitTime);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Interrupted while waiting for geocoding rate limit", e);
+        }
+    }
+
+    
+}
 
 }
