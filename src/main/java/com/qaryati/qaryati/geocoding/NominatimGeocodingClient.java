@@ -96,7 +96,7 @@ cache.put(cacheKey, coordinates);
 
 return Optional.of(coordinates);
 
-        } catch (RestClientException e) {
+        } catch (RuntimeException e) {
             return Optional.empty();
         }
 

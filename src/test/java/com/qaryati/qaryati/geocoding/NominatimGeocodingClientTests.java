@@ -246,4 +246,36 @@ void cacheDoesNotExceedMaximumSize() throws Exception {
     }
 }
 
+@Test
+void returnsEmptyWhenApiReturnsInvalidJson() throws Exception {
+    HttpServer server = HttpServer.create(
+        new InetSocketAddress("127.0.0.1", 0), 0
+    );
+
+    server.createContext("/search", exchange -> {
+        byte[] body = "invalid json".getBytes(StandardCharsets.UTF_8);
+
+        exchange.getResponseHeaders().set("Content-Type", "application/json");
+        exchange.sendResponseHeaders(200, body.length);
+
+        try (var output = exchange.getResponseBody()) {
+            output.write(body);
+        }
+    });
+
+    server.start();
+
+    try {
+        String baseUrl = "http://127.0.0.1:"
+                + server.getAddress().getPort();
+
+        NominatimGeocodingClient client =
+                new NominatimGeocodingClient(baseUrl);
+
+        assertTrue(client.findCoordinates("Nablus").isEmpty());
+    } finally {
+        server.stop(0);
+    }
+}
+
 }
