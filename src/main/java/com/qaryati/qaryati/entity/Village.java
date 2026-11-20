@@ -54,6 +54,9 @@ private String nameOrigin;
     @Column(length = 150)
     private String municipality;
 
+    @Column(name = "location_description", columnDefinition = "TEXT")
+    private String locationDescription;
+
     @Column(precision = 9, scale = 6)
     private BigDecimal latitude;
 
@@ -185,5 +188,13 @@ public void setNameOrigin(String nameOrigin) {
     this.nameOrigin = nameOrigin;
 }
 
+
+public String getLocationDescription() {
+    return locationDescription;
+}
+
+public void setLocationDescription(String locationDescription) {
+    this.locationDescription = locationDescription;
+}
 
 }

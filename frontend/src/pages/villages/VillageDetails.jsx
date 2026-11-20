@@ -1,7 +1,7 @@
 import './VillageDetails.css'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { getVillageById } from '../../services/villageService'
+import { getVillageById, getNearbyPlaces } from '../../services/villageService'
 
 // Additional information for Sebastia
 const sebastiaInfo = {
@@ -63,6 +63,42 @@ function VillageDetails() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedImage, setSelectedImage] = useState(null)
+  const [nearbyPlaces, setNearbyPlaces] = useState([])
+const [nearbyLoading, setNearbyLoading] = useState(true)
+const [nearbyError, setNearbyError] = useState('')
+
+useEffect(() => {
+  let cancelled = false
+
+  async function loadNearbyPlaces() {
+    setNearbyLoading(true)
+    setNearbyError('')
+    setNearbyPlaces([])
+
+    try {
+      const data = await getNearbyPlaces(id)
+
+      if (!cancelled) {
+        setNearbyPlaces(data)
+      }
+    } catch (err) {
+      if (!cancelled) {
+        setNearbyError(err.message)
+      }
+    } finally {
+      if (!cancelled) {
+        setNearbyLoading(false)
+      }
+    }
+  }
+
+  loadNearbyPlaces()
+
+  return () => {
+    cancelled = true
+  }
+}, [id])
+
 
   const isSebastia = Number(id) === 403
 
@@ -427,6 +463,33 @@ function showNextImage() {
 </section>
 
       </div>
+
+{/* Nearby Places */}
+<section className="village-details-card">
+  <h3>📍 Nearby Places</h3>
+
+  {nearbyLoading ? (
+    <p role="status">Loading nearby places...</p>
+  ) : nearbyError ? (
+    <p role="alert">{nearbyError}</p>
+  ) : nearbyPlaces.length === 0 ? (
+    <p>No nearby places have been added yet.</p>
+  ) : (
+    <div className="village-info-grid">
+      {nearbyPlaces.map((place) => (
+        <div className="village-info-item" key={place.id}>
+          <span>{place.placeType || 'Nearby Place'}</span>
+          <strong>{place.placeName}</strong>
+
+          {place.direction && (
+            <p>Direction: {place.direction}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
 
       {/* Gallery Lightbox */}
 {selectedImage !== null && galleryImages.length > 0 && (

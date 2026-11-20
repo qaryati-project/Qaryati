@@ -37,6 +37,9 @@ private String governorate;
 @Size(max = 150, message = "Municipality must not exceed 150 characters")
 private String municipality;
 
+@Size(max = 2000, message = "Location description must not exceed 2000 characters")
+private String locationDescription;
+
   @DecimalMin(value = "-90.0", message = "Latitude must be at least -90")
 @DecimalMax(value = "90.0", message = "Latitude must not exceed 90")
 private BigDecimal latitude;
@@ -81,5 +84,14 @@ private BigDecimal longitude;
     public BigDecimal getLongitude() { return longitude; }
     public void setLongitude(BigDecimal longitude) { this.longitude = longitude; }
 
+
+
+    public String getLocationDescription() {
+    return locationDescription;
+}
+
+public void setLocationDescription(String locationDescription) {
+    this.locationDescription = locationDescription;
+}
 
 }

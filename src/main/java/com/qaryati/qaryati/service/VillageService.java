@@ -1,5 +1,7 @@
 
 package com.qaryati.qaryati.service;
+import com.qaryati.qaryati.geocoding.VillageGeocodingService;
+
 
 import com.qaryati.qaryati.entity.Village;
 import com.qaryati.qaryati.enums.VillageStatus;
@@ -20,9 +22,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class VillageService {
 
     private final VillageRepository villageRepository;
+    private final VillageGeocodingService villageGeocodingService;
 
-    public VillageService(VillageRepository villageRepository) {
+    public VillageService(
+            VillageRepository villageRepository,
+            VillageGeocodingService villageGeocodingService) {
+
         this.villageRepository = villageRepository;
+        this.villageGeocodingService = villageGeocodingService;
     }
 
     @Transactional
@@ -55,6 +62,13 @@ public class VillageService {
         }
 
         village.setStatus(VillageStatus.DRAFT);
+
+        // Automatically find coordinates if they were not provided
+        if (village.getLatitude() == null
+                && village.getLongitude() == null) {
+            villageGeocodingService.fillCoordinates(village);
+        }
+
         return villageRepository.save(village);
     }
 
@@ -196,6 +210,7 @@ public class VillageService {
         existingVillage.setDescription(updatedVillage.getDescription());
         existingVillage.setGovernorate(updatedVillage.getGovernorate());
         existingVillage.setMunicipality(updatedVillage.getMunicipality());
+        existingVillage.setLocationDescription(updatedVillage.getLocationDescription());
         existingVillage.setLatitude(updatedVillage.getLatitude());
         existingVillage.setLongitude(updatedVillage.getLongitude());
         existingVillage.setOldNames(updatedVillage.getOldNames());
