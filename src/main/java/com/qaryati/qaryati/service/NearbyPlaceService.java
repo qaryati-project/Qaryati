@@ -28,7 +28,7 @@ public class NearbyPlaceService {
     }
 
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER', 'USER')")
     public List<NearbyPlaceResponse> getNearbyPlaces(Long villageId) {
 
         if (!villageRepository.existsById(villageId)) {
