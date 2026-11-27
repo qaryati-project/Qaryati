@@ -98,8 +98,9 @@ public class PopulationService {
     public PopulationRecordResponse create(
             Long villageId, PopulationRecordRequest request) {
 
-        Village village = villageRepository.findById(villageId)
-                .orElseThrow(() -> new VillageNotFoundException(villageId));
+                Village village = villageAccessGuard.requireWritableVillage(villageId);
+
+
 
         validate(request);
         Source source = findSource(request.sourceId());
@@ -134,6 +135,7 @@ public class PopulationService {
     public PopulationRecordResponse update(
             Long villageId, Long recordId, PopulationRecordRequest request) {
 
+        villageAccessGuard.requireWritableVillage(villageId);
         PopulationRecord record = findRecord(villageId, recordId);
 
         validate(request);
@@ -216,6 +218,7 @@ public class PopulationService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public void delete(Long villageId, Long recordId) {
+                villageAccessGuard.requireWritableVillage(villageId);
         PopulationRecord record = findRecord(villageId, recordId);
 
         int year = record.getReferenceYear();

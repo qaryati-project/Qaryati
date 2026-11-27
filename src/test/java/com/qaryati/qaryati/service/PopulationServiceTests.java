@@ -34,8 +34,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+
 @ExtendWith(MockitoExtension.class)
 class PopulationServiceTests {
+
 
     private static final long VILLAGE_ID = 1L;
     private static final int YEAR = 1997;
@@ -84,8 +86,9 @@ class PopulationServiceTests {
 
     @Test
     void createRejectsFutureYear() {
-        when(villageRepository.findById(VILLAGE_ID))
-                .thenReturn(Optional.of(new Village()));
+
+               when(villageAccessGuard.requireWritableVillage(VILLAGE_ID))
+                .thenReturn(new Village());
 
         PopulationRecordRequest request = new PopulationRecordRequest(
                 1000, Year.now().getValue() + 1, 1L, null);
@@ -95,11 +98,27 @@ class PopulationServiceTests {
 
         verify(populationRepository, never()).saveAndFlush(any());
     }
+        @Test
+    void createIsRejectedWhenVillageIsNotEditable() {
+        when(villageAccessGuard.requireWritableVillage(VILLAGE_ID))
+                .thenThrow(new IllegalStateException(
+                        "Only DRAFT or REJECTED villages can be modified"));
+
+        PopulationRecordRequest request =
+                new PopulationRecordRequest(1000, YEAR, 1L, null);
+
+        assertThrows(IllegalStateException.class,
+                () -> populationService.create(VILLAGE_ID, request));
+
+        verify(populationRepository, never()).saveAndFlush(any());
+        verify(auditService, never()).record(
+                anyString(), any(), anyString(), anyString());
+    }
 
     @Test
     void createThrowsWhenSourceDoesNotExist() {
-        when(villageRepository.findById(VILLAGE_ID))
-                .thenReturn(Optional.of(new Village()));
+               when(villageAccessGuard.requireWritableVillage(VILLAGE_ID))
+                .thenReturn(new Village());
         when(sourceRepository.findById(5L)).thenReturn(Optional.empty());
 
         PopulationRecordRequest request =
@@ -111,8 +130,8 @@ class PopulationServiceTests {
 
     @Test
     void createThrowsWhenSameSourceAlreadyHasRecordForYear() {
-        when(villageRepository.findById(VILLAGE_ID))
-                .thenReturn(Optional.of(new Village()));
+                when(villageAccessGuard.requireWritableVillage(VILLAGE_ID))
+                .thenReturn(new Village());
         when(sourceRepository.findById(2L))
                 .thenReturn(Optional.of(source(2L)));
         when(populationRepository.existsByVillageIdAndReferenceYearAndSourceId(
@@ -135,8 +154,8 @@ class PopulationServiceTests {
         List<PopulationRecord> storedRecords = new ArrayList<>();
         storedRecords.add(existing);
 
-        when(villageRepository.findById(VILLAGE_ID))
-                .thenReturn(Optional.of(new Village()));
+                when(villageAccessGuard.requireWritableVillage(VILLAGE_ID))
+                .thenReturn(new Village());
         when(sourceRepository.findById(2L))
                 .thenReturn(Optional.of(source(2L)));
         when(populationRepository.saveAndFlush(any(PopulationRecord.class)))
@@ -165,8 +184,8 @@ class PopulationServiceTests {
         List<PopulationRecord> storedRecords = new ArrayList<>();
         storedRecords.add(existing);
 
-        when(villageRepository.findById(VILLAGE_ID))
-                .thenReturn(Optional.of(new Village()));
+               when(villageAccessGuard.requireWritableVillage(VILLAGE_ID))
+                .thenReturn(new Village());
         when(sourceRepository.findById(2L))
                 .thenReturn(Optional.of(source(2L)));
         when(populationRepository.saveAndFlush(any(PopulationRecord.class)))

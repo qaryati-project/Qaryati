@@ -33,7 +33,19 @@ public class VillageAccessGuard {
 
         return village;
     }
+    public Village requireWritableVillage(Long villageId) {
+        Village village = villageRepository.findById(villageId)
+                .orElseThrow(() -> new VillageNotFoundException(villageId));
 
+        if (village.getStatus() != VillageStatus.DRAFT
+                && village.getStatus() != VillageStatus.REJECTED) {
+            throw new IllegalStateException(
+                    "Only DRAFT or REJECTED villages can be modified"
+            );
+        }
+
+        return village;
+    }
     public boolean isRegularUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
