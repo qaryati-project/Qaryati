@@ -5,8 +5,11 @@ import com.qaryati.qaryati.dto.SourceResponse;
 import com.qaryati.qaryati.entity.Source;
 import com.qaryati.qaryati.enums.SourceType;
 import com.qaryati.qaryati.exception.ResourceNotFoundException;
+import com.qaryati.qaryati.repository.HistoricalEventRepository;
+import com.qaryati.qaryati.repository.LandmarkRepository;
 import com.qaryati.qaryati.repository.PopulationRecordRepository;
 import com.qaryati.qaryati.repository.SourceRepository;
+import com.qaryati.qaryati.repository.VillageHistoryRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +34,15 @@ class SourceServiceTests {
 
     @Mock
     private PopulationRecordRepository populationRecordRepository;
+
+    @Mock
+    private HistoricalEventRepository historicalEventRepository;
+
+    @Mock
+    private LandmarkRepository landmarkRepository;
+
+    @Mock
+    private VillageHistoryRepository villageHistoryRepository;
 
     @Mock
     private AuditService auditService;
@@ -64,6 +76,21 @@ class SourceServiceTests {
 
         assertThrows(IllegalStateException.class,
                 () -> sourceService.delete(1L));
+
+        verify(sourceRepository, never()).delete(any(Source.class));
+    }
+
+    @Test
+    void deleteIsBlockedWhileSourceIsUsedByAHistoricalEvent() {
+        Source source = new Source();
+        source.setTitle("Book");
+
+        when(sourceRepository.findById(2L)).thenReturn(Optional.of(source));
+        when(populationRecordRepository.existsBySourceId(2L)).thenReturn(false);
+        when(historicalEventRepository.existsBySourceId(2L)).thenReturn(true);
+
+        assertThrows(IllegalStateException.class,
+                () -> sourceService.delete(2L));
 
         verify(sourceRepository, never()).delete(any(Source.class));
     }
