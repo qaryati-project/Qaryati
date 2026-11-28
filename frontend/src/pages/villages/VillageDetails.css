@@ -690,3 +690,100 @@
     transform: none;
   }
 }
+/* ==================================
+   Part 4: history, timeline, landmarks, population
+================================== */
+
+.village-details-card .heritage-source {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.heritage-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 22px;
+  border-left: 3px solid #cbd8c2;
+  text-align: left;
+}
+
+.heritage-timeline li {
+  position: relative;
+  margin-bottom: 22px;
+  padding-left: 18px;
+}
+
+.heritage-timeline li::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  top: 6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #426b4a;
+  border: 3px solid #f8f5ed;
+}
+
+.heritage-timeline-period {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #426b4a;
+}
+
+.village-details-card .heritage-timeline li p {
+  margin: 6px 0 0;
+}
+
+.heritage-table-wrapper {
+  overflow-x: auto;
+}
+
+.heritage-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.heritage-table th,
+.heritage-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e4ead9;
+}
+
+.heritage-table th {
+  color: #234a35;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.heritage-table td {
+  color: #617266;
+}
+
+.heritage-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.heritage-status-verified {
+  background: #dff0e1;
+  color: #23663b;
+}
+
+.heritage-status-unverified {
+  background: #eef0e8;
+  color: #617266;
+}
+
+.heritage-status-disputed {
+  background: #fbe7d9;
+  color: #9a4a12;
+}
