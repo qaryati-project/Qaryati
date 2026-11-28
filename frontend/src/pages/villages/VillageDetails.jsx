@@ -2,6 +2,7 @@ import './VillageDetails.css'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getVillageById, getNearbyPlaces } from '../../services/villageService'
+import VillageHeritage from './VillageHeritage'
 
 // Additional information for Sebastia
 const sebastiaInfo = {
@@ -336,6 +337,9 @@ function showNextImage() {
 
           </div>
         </section>
+
+        {/* Part 4: history, timeline, landmarks and population from the API */}
+        <VillageHeritage key={id} villageId={id} />
 
         {/* Additional Sebastia Information */}
         {isSebastia && (
