@@ -4,8 +4,11 @@ import com.qaryati.qaryati.dto.SourceRequest;
 import com.qaryati.qaryati.dto.SourceResponse;
 import com.qaryati.qaryati.entity.Source;
 import com.qaryati.qaryati.exception.ResourceNotFoundException;
+import com.qaryati.qaryati.repository.HistoricalEventRepository;
+import com.qaryati.qaryati.repository.LandmarkRepository;
 import com.qaryati.qaryati.repository.PopulationRecordRepository;
 import com.qaryati.qaryati.repository.SourceRepository;
+import com.qaryati.qaryati.repository.VillageHistoryRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,15 +25,24 @@ public class SourceService {
 
     private final SourceRepository sourceRepository;
     private final PopulationRecordRepository populationRecordRepository;
+    private final HistoricalEventRepository historicalEventRepository;
+    private final LandmarkRepository landmarkRepository;
+    private final VillageHistoryRepository villageHistoryRepository;
     private final AuditService auditService;
 
     public SourceService(
             SourceRepository sourceRepository,
             PopulationRecordRepository populationRecordRepository,
+            HistoricalEventRepository historicalEventRepository,
+            LandmarkRepository landmarkRepository,
+            VillageHistoryRepository villageHistoryRepository,
             AuditService auditService) {
 
         this.sourceRepository = sourceRepository;
         this.populationRecordRepository = populationRecordRepository;
+        this.historicalEventRepository = historicalEventRepository;
+        this.landmarkRepository = landmarkRepository;
+        this.villageHistoryRepository = villageHistoryRepository;
         this.auditService = auditService;
     }
 
@@ -93,7 +105,7 @@ public class SourceService {
     public void delete(Long sourceId) {
         Source source = find(sourceId);
 
-        if (populationRecordRepository.existsBySourceId(sourceId)) {
+        if (isReferenced(sourceId)) {
             throw new IllegalStateException(
                     "Source is referenced by existing records and cannot be deleted");
         }
@@ -102,6 +114,13 @@ public class SourceService {
 
         auditService.record(ENTITY_TYPE, sourceId, "DELETED",
                 "title=" + source.getTitle());
+    }
+
+    private boolean isReferenced(Long sourceId) {
+        return populationRecordRepository.existsBySourceId(sourceId)
+                || historicalEventRepository.existsBySourceId(sourceId)
+                || landmarkRepository.existsBySourceId(sourceId)
+                || villageHistoryRepository.existsBySourceId(sourceId);
     }
 
     private Source find(Long sourceId) {
