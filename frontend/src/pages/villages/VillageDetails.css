@@ -787,3 +787,321 @@
   background: #fbe7d9;
   color: #9a4a12;
 }
+
+
+/* Final Village Details Improvements */
+
+.q-main-layout,
+.q-main-layout * {
+  box-sizing: border-box;
+}
+
+.q-main-layout {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.village-details-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.village-details-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 35px auto;
+  padding: 0 24px;
+}
+
+.village-details-card {
+  width: 100%;
+  min-width: 0;
+  padding: 30px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.village-details-card h3 {
+  font-size: 26px;
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+
+.village-details-card p {
+  margin: 0 0 14px;
+  line-height: 1.8;
+}
+
+.village-info-grid {
+  gap: 18px;
+}
+
+.village-info-item {
+  min-width: 0;
+  padding: 20px;
+  gap: 8px;
+  text-align: left;
+  background: #f3f5ee;
+}
+
+.village-info-item p {
+  margin: 4px 0;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.village-info-item strong {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.village-details-card .heritage-source {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #78877b;
+  overflow-wrap: anywhere;
+}
+
+.heritage-timeline li {
+  margin-bottom: 24px;
+}
+
+.heritage-timeline li:last-child {
+  margin-bottom: 0;
+}
+
+.heritage-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.heritage-table td {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.village-map-container {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .village-details-content {
+    margin: 24px auto;
+    padding: 0 14px;
+  }
+
+  .village-details-card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .village-details-card h3 {
+    font-size: 22px;
+  }
+
+  .village-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .heritage-table {
+    min-width: 580px;
+  }
+}
+
+
+.population-chart {
+  margin: 0 0 28px;
+  padding: 24px;
+  background: #fafbf7;
+  border: 1px solid #e1e9df;
+  border-radius: 18px;
+}
+
+.population-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.population-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background: #edf2e8;
+  border-radius: 14px;
+}
+
+.population-summary-item span {
+  color: #617266;
+  font-size: 14px;
+}
+
+.population-summary-item strong {
+  color: #234a35;
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.population-chart h4 {
+  font-size: 20px;
+  color: #234a35;
+  margin: 0 0 15px;
+}
+
+.population-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.population-chart-svg {
+  display: block;
+  width: 100%;
+  min-width: 480px;
+  height: auto;
+}
+
+.village-details-card .population-chart-note {
+  font-size: 13px;
+  color: #617266;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+.population-source-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.population-source-filter select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5d8;
+  border-radius: 10px;
+  background: white;
+  color: #234a35;
+}
+
+@media (max-width: 600px) {
+  .population-chart {
+    padding: 14px;
+  }
+
+  .population-summary {
+    gap: 10px;
+  }
+
+  .population-summary-item {
+    padding: 14px;
+  }
+
+  .population-summary-item strong {
+    font-size: 26px;
+  }
+}
+
+
+.heritage-landmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.heritage-landmark-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #f3f5ee;
+  border: 1px solid #e1e9df;
+  border-radius: 18px;
+  transition: box-shadow 0.25s ease,
+              transform 0.25s ease;
+}
+
+.heritage-landmark-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(35, 74, 53, 0.12);
+}
+
+.heritage-landmark-image {
+  display: block;
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+}
+
+.heritage-landmark-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 210px;
+  background: linear-gradient(135deg, #e2e9d9, #ccd9c2);
+  font-size: 52px;
+}
+
+.heritage-landmark-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+  padding: 20px;
+  text-align: left;
+}
+
+.heritage-landmark-type {
+  color: #617266;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.heritage-landmark-body h4 {
+  color: #234a35;
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.heritage-landmark-body p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+  text-align: left;
+}
+
+.heritage-landmark-body .heritage-source {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #dce5d8;
+}
+
+@media (max-width: 900px) {
+  .heritage-landmarks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .heritage-landmarks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heritage-landmark-card {
+    transition: none;
+  }
+
+  .heritage-landmark-card:hover {
+    transform: none;
+  }
+}

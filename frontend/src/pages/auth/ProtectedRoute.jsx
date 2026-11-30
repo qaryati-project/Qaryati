@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 function getTokenExpiration() {
   const token = sessionStorage.getItem('token')
@@ -21,8 +21,10 @@ function getTokenExpiration() {
 }
 
 function ProtectedRoute() {
-  const navigate = useNavigate()
+  const location = useLocation()
+
   const [expiration] = useState(getTokenExpiration)
+
   const [expired, setExpired] = useState(
     () => !expiration || Date.now() >= expiration
   )
@@ -35,23 +37,24 @@ function ProtectedRoute() {
 
     const remainingTime = expiration - Date.now()
 
-    if (remainingTime <= 0) {
-      sessionStorage.removeItem('token')
-      navigate('/login', { replace: true })
-      return
-    }
-
     const timeout = setTimeout(() => {
       sessionStorage.removeItem('token')
       setExpired(true)
-      navigate('/login', { replace: true })
-    }, remainingTime)
+    }, Math.max(0, remainingTime))
 
     return () => clearTimeout(timeout)
-  }, [expiration, expired, navigate])
+  }, [expiration, expired])
 
   if (expired) {
-    return <Navigate to="/login" replace />
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from: location.pathname + location.search + location.hash,
+        }}
+      />
+    )
   }
 
   return <Outlet />

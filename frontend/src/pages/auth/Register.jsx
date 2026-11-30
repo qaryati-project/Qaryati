@@ -30,7 +30,7 @@ function Register() {
     setLoading(true)
 
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await fetch('/api/v1/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -67,7 +67,7 @@ function Register() {
 
       {/* Header */}
       <header className="login-header">
-        <Link to="/login" className="login-logo">
+        <Link to="/" className="login-logo">
           <span className="login-logo-icon" aria-hidden="true">
             ⌂
           </span>

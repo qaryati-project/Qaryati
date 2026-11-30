@@ -6,55 +6,12 @@ import VillageHeritage from './VillageHeritage'
 
 // Additional information for Sebastia
 const sebastiaInfo = {
-  history:
-  'Sebastia has a rich history that extends back thousands of years. ' +
-  'The archaeological site is widely identified with ancient Samaria, ' +
-  'which served as an important political center during the Iron Age. ' +
-  'Its strategic location contributed to its historical significance. ' +
-
-  '\n\nDuring the Hellenistic period, the city became a fortified ' +
-  'settlement. Later, under Roman rule, Herod the Great rebuilt ' +
-  'the city and renamed it Sebaste in honor of Emperor Augustus. ' +
-  'The Roman period brought major architectural developments, ' +
-  'including temples, a theater, and a colonnaded street. ' +
-
-  '\n\nDuring the Byzantine period, Sebastia became an important ' +
-  'religious center. Christian and Islamic traditions associate ' +
-  'the village with John the Baptist, known in Islam as Prophet Yahya. ' +
-  'The historical site also preserves evidence of later medieval ' +
-  'and Ottoman periods. ' +
-
-  '\n\nIn 2026, Sebastia was inscribed on the UNESCO World Heritage ' +
-  'List in recognition of its exceptional archaeological and ' +
-  'historical significance. Today, Sebastia remains an important ' +
-  'symbol of Palestinian cultural heritage.',
-  landmarks: [
-  {
-    name: 'Roman Columns',
-    image: '/images/sebastia-columns.jpg',
-    description:
-      'Ancient columns that represent part of the Roman architectural heritage of Sebastia.'
-  },
-  {
-    name: 'Roman Theater',
-    image: '/images/sebastia-theater.jpg',
-    description:
-      'The remains of a Roman-era theater, one of the archaeological features of the ancient site.'
-  },
-  {
-    name: 'Archaeological Ruins',
-    image: '/images/sebastia-ruins.jpg',
-    description:
-      'Historical remains that reflect the different civilizations and periods associated with Sebastia.'
-  }
-],
-
- images: [
-  '/images/sebastia.png',
-  '/images/sebastia-columns.jpg',
-  '/images/sebastia-theater.jpg',
-  '/images/sebastia-ruins.jpg'
-]
+  images: [
+    '/images/sebastia.png',
+    '/images/sebastia-columns.jpg?v=2',
+    '/images/sebastia-theater.jpg',
+    '/images/sebastia-ruins.jpg'
+  ]
 }
 
 function VillageDetails() {
@@ -345,49 +302,6 @@ function showNextImage() {
         {isSebastia && (
           <>
 
-            {/* History */}
-            <section className="village-details-card">
-
-              <h3>📜 History & Heritage</h3>
-
-              <p>{sebastiaInfo.history}</p>
-
-            </section>
-
-            {/* Historical Landmarks */}
-<section className="village-details-card">
-
-  <h3>🏛️ Historical Landmarks</h3>
-
-  <div className="village-landmarks-grid">
-
-    {sebastiaInfo.landmarks.map((landmark) => (
-      <div
-        className="village-landmark"
-        key={landmark.name}
-      >
-
-        <img
-          src={landmark.image}
-          alt={landmark.name}
-          className="village-landmark-image"
-          loading="lazy"
-        />
-
-        <div className="village-landmark-content">
-
-          <h4>{landmark.name}</h4>
-
-          <p>{landmark.description}</p>
-
-        </div>
-
-      </div>
-    ))}
-
-  </div>
-
-</section>
 
             {/* Photo Gallery */}
 <section className="village-details-card">
@@ -466,7 +380,7 @@ function showNextImage() {
 
 </section>
 
-      </div>
+
 
 {/* Nearby Places */}
 <section className="village-details-card">
@@ -494,7 +408,7 @@ function showNextImage() {
   )}
 </section>
 
-
+</div>
       {/* Gallery Lightbox */}
 {selectedImage !== null && galleryImages.length > 0 && (
   <div

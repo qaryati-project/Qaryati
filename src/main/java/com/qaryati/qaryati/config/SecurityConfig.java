@@ -41,8 +41,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
     org.springframework.http.HttpMethod.POST,
-    "/api/auth/register",
-    "/api/auth/login"
+    "/api/v1/auth/register",
+    "/api/v1/auth/login"
 ).permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(
