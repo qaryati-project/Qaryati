@@ -825,3 +825,17 @@ body,
   margin: 24px 24px 0;
   padding: 18px 0 24px;
 }
+
+.villages-controls {
+  align-items: start;
+}
+
+.villages-controls .villages-search,
+.villages-controls .villages-filter {
+  align-self: start;
+  min-width: 0;
+}
+
+.villages-controls .villages-reset {
+  margin: 8px 0 0;
+}

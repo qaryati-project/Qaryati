@@ -1,7 +1,8 @@
+
 import './Villages.css'
 import { useEffect, useState } from 'react'
 import { getVillages } from '../../services/villageService'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 function VillageImage({ village }) {
   const [imageError, setImageError] = useState(false)
@@ -30,8 +31,33 @@ function Villages() {
   const [villages, setVillages] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
-  const [governorate, setGovernorate] = useState('')
+
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const search = searchParams.get('name') || ''
+  const governorate = searchParams.get('governorate') || ''
+
+  function updateFilter(key, value) {
+    setSearchParams((previous) => {
+      const params = new URLSearchParams(previous)
+
+      if (value) {
+        params.set(key, value)
+      } else {
+        params.delete(key)
+      }
+
+      return params
+    }, { replace: true })
+  }
+
+  function setSearch(value) {
+    updateFilter('name', value)
+  }
+
+  function setGovernorate(value) {
+    updateFilter('governorate', value)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -73,7 +99,6 @@ function Villages() {
   return (
     <main className="villages-page">
 
-      {/* Hero Section */}
       <header className="villages-hero">
 
         <span className="villages-hero-badge">
@@ -97,10 +122,8 @@ function Villages() {
 
       </header>
 
-      {/* Search and Filter */}
       <div className="villages-controls">
 
-        {/* Search */}
         <div className="villages-search">
 
           <label htmlFor="village-search">
@@ -132,7 +155,6 @@ function Villages() {
 
         </div>
 
-        {/* Governorate Filter */}
         <div className="villages-filter">
 
           <label htmlFor="governorate-filter">
@@ -164,10 +186,9 @@ function Villages() {
               <button
                 type="button"
                 className="villages-reset-btn"
-                onClick={() => {
-                  setSearch('')
-                  setGovernorate('')
-                }}
+                onClick={() =>
+                  setSearchParams({}, { replace: true })
+                }
               >
                 ↺ Clear Filters
               </button>
@@ -179,7 +200,6 @@ function Villages() {
 
       </div>
 
-      {/* Loading */}
       {loading && (
         <div className="villages-loading" role="status">
 
@@ -193,12 +213,10 @@ function Villages() {
         </div>
       )}
 
-      {/* Error */}
       {error && (
         <p role="alert">{error}</p>
       )}
 
-      {/* Empty Results */}
       {!loading && !error && villages.length === 0 && (
         <div className="villages-empty">
 
@@ -227,7 +245,6 @@ function Villages() {
         </div>
       )}
 
-      {/* Village Cards */}
       {!loading && !error && villages.length > 0 && (
         <section
           className="villages-grid"
@@ -240,20 +257,16 @@ function Villages() {
               className="village-card"
             >
 
-              {/* Village Image */}
               <VillageImage village={village} />
 
-              {/* Arabic Name */}
               <h2 lang="ar" dir="rtl">
                 {village.nameAr}
               </h2>
 
-              {/* English Name */}
               <p className="village-card-english">
                 {village.nameEn}
               </p>
 
-              {/* Card Footer */}
               <div className="village-card-footer">
 
                 <span className="village-governorate">
