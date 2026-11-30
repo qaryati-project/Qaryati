@@ -18,22 +18,23 @@ public class NearbyPlaceService {
 
     private final NearbyPlaceRepository nearbyPlaceRepository;
     private final VillageRepository villageRepository;
+    private final VillageService villageService;
 
     public NearbyPlaceService(
             NearbyPlaceRepository nearbyPlaceRepository,
-            VillageRepository villageRepository) {
+            VillageRepository villageRepository,
+            VillageService villageService) {
 
         this.nearbyPlaceRepository = nearbyPlaceRepository;
         this.villageRepository = villageRepository;
+        this.villageService = villageService;
     }
 
     @Transactional(readOnly = true)
     @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'VERIFIER', 'USER')")
     public List<NearbyPlaceResponse> getNearbyPlaces(Long villageId) {
 
-        if (!villageRepository.existsById(villageId)) {
-            throw new VillageNotFoundException(villageId);
-        }
+        villageService.getVillageById(villageId);
 
         return nearbyPlaceRepository.findByVillageId(villageId)
                 .stream()

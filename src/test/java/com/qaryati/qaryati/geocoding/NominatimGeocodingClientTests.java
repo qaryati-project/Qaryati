@@ -333,4 +333,83 @@ void waitsAtLeastOneSecondBetweenApiRequests() throws Exception {
     }
 }
 
+
+    @Test
+    void returnsEmptyWhenApiReadTimesOut() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+
+        var release = new java.util.concurrent.CountDownLatch(1);
+
+        HttpServer server = HttpServer.create(
+                new InetSocketAddress("127.0.0.1", 0), 0
+        );
+
+        server.createContext("/search", exchange -> {
+            requestCount.incrementAndGet();
+
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                exchange.close();
+            }
+        });
+
+        server.start();
+
+        try {
+            String baseUrl = "http://127.0.0.1:"
+                    + server.getAddress().getPort();
+
+            NominatimGeocodingClient client =
+                    new NominatimGeocodingClient(baseUrl);
+
+            org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(
+                    java.time.Duration.ofSeconds(15),
+                    () -> assertTrue(
+                            client.findCoordinates("Nablus").isEmpty()
+                    )
+            );
+
+            assertEquals(1, requestCount.get());
+
+        } finally {
+            release.countDown();
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void returnsEmptyWithoutRetryWhenApiReturns429() throws Exception {
+        AtomicInteger requestCount = new AtomicInteger();
+
+        HttpServer server = HttpServer.create(
+                new InetSocketAddress("127.0.0.1", 0), 0
+        );
+
+        server.createContext("/search", exchange -> {
+            requestCount.incrementAndGet();
+            exchange.getResponseHeaders().set("Retry-After", "60");
+            exchange.sendResponseHeaders(429, -1);
+            exchange.close();
+        });
+
+        server.start();
+
+        try {
+            String baseUrl = "http://127.0.0.1:"
+                    + server.getAddress().getPort();
+
+            NominatimGeocodingClient client =
+                    new NominatimGeocodingClient(baseUrl);
+
+            assertTrue(client.findCoordinates("Nablus").isEmpty());
+            assertEquals(1, requestCount.get());
+
+        } finally {
+            server.stop(0);
+        }
+    }
+
 }

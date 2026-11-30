@@ -36,6 +36,9 @@ class NearbyPlaceServiceTests {
     @Mock
     private VillageRepository villageRepository;
 
+    @Mock
+    private VillageService villageService;
+
     @InjectMocks
     private NearbyPlaceService nearbyPlaceService;
 
@@ -95,8 +98,8 @@ void getNearbyPlacesReturnsPlacesForExistingVillage() {
     place.setPlaceType("CITY");
     place.setDirection("شمال");
 
-    when(villageRepository.existsById(1L))
-            .thenReturn(true);
+    when(villageService.getVillageById(1L))
+            .thenReturn(new Village());
 
     when(nearbyPlaceRepository.findByVillageId(1L))
             .thenReturn(List.of(place));
@@ -114,8 +117,8 @@ void getNearbyPlacesReturnsPlacesForExistingVillage() {
 @Test
 void getNearbyPlacesThrowsWhenVillageDoesNotExist() {
 
-    when(villageRepository.existsById(99L))
-            .thenReturn(false);
+    when(villageService.getVillageById(99L))
+            .thenThrow(new VillageNotFoundException(99L));
 
     assertThrows(
             VillageNotFoundException.class,
