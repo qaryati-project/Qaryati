@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PopulationChart from './PopulationChart'
 import {
   getHistoryEvents,
   getLandmarks,
@@ -20,6 +21,22 @@ const STATUS_LABELS = {
   VERIFIED: 'Verified',
   UNVERIFIED: 'Unverified',
   DISPUTED: 'Disputed',
+}
+
+const SEBASTIA_LANDMARK_IMAGES = {
+  'Roman Colonnaded Street': '/images/sebastia-columns.jpg?v=2',
+  'Roman Theater': '/images/sebastia-theater.jpg',
+  'Hellenistic Tower': '/images/sebastia-tower.jpg',
+  'Roman Forum and Basilica': '/images/sebastia-forum.jpg',
+  'Dar Al-Kayed': '/images/sebastia-kayed.jpg',
+  'Nabi Yahya Mosque': '/images/sebastia-mosque.jpg',
+  'Temple of Augustus': '/images/sebastia-temple.jpg',
+}
+
+function getLandmarkImage(villageId, landmark) {
+  if (Number(villageId) !== 403) return null
+
+  return SEBASTIA_LANDMARK_IMAGES[landmark.nameEn] || null
 }
 
 function formatYear(year) {
@@ -143,35 +160,73 @@ function VillageHeritage({ villageId }) {
         )}
       </section>
 
-      {/* Landmarks */}
-      <section className="village-details-card">
-        <h3>🏛️ Landmarks</h3>
 
-        {sections.landmarks.error ? (
-          <p role="alert">{sections.landmarks.error}</p>
-        ) : sections.landmarks.data.length === 0 ? (
-          <p>No landmarks have been added yet.</p>
-        ) : (
-          <div className="village-info-grid">
-            {sections.landmarks.data.map((landmark) => (
-              <div className="village-info-item" key={landmark.id}>
-                <span>
-                  {LANDMARK_LABELS[landmark.landmarkType] ||
-                    landmark.landmarkType}
-                </span>
-                <strong>{landmark.nameEn || landmark.nameAr}</strong>
-                {landmark.nameEn && landmark.nameAr && (
-                  <p lang="ar" dir="rtl">
-                    {landmark.nameAr}
-                  </p>
-                )}
-                {landmark.description && <p>{landmark.description}</p>}
-                <SourceLine source={landmark.source} />
+{/* Landmarks */}
+<section className="village-details-card">
+  <h3>🏛️ Landmarks</h3>
+
+  {sections.landmarks.error ? (
+    <p role="alert">{sections.landmarks.error}</p>
+  ) : sections.landmarks.data.length === 0 ? (
+    <p>No landmarks have been added yet.</p>
+  ) : (
+    <div className="heritage-landmarks-grid">
+
+      {sections.landmarks.data.map((landmark) => {
+        const image = getLandmarkImage(villageId, landmark)
+
+        return (
+          <article
+            className="heritage-landmark-card"
+            key={landmark.id}
+          >
+
+            {image ? (
+              <img
+                src={image}
+                alt={landmark.nameEn || landmark.nameAr}
+                className="heritage-landmark-image"
+                loading="lazy"
+              />
+            ) : (
+              <div
+                className="heritage-landmark-placeholder"
+                aria-hidden="true"
+              >
+                🏛️
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            )}
+
+            <div className="heritage-landmark-body">
+
+              <span className="heritage-landmark-type">
+                {LANDMARK_LABELS[landmark.landmarkType] ||
+                  landmark.landmarkType}
+              </span>
+
+              <h4>{landmark.nameEn || landmark.nameAr}</h4>
+
+              {landmark.nameEn && landmark.nameAr && (
+                <p lang="ar" dir="rtl">
+                  {landmark.nameAr}
+                </p>
+              )}
+
+              {landmark.description && (
+                <p>{landmark.description}</p>
+              )}
+
+              <SourceLine source={landmark.source} />
+
+            </div>
+
+          </article>
+        )
+      })}
+
+    </div>
+  )}
+</section>
 
       {/* Population history */}
       <section className="village-details-card">
@@ -182,6 +237,8 @@ function VillageHeritage({ villageId }) {
         ) : populationRecords.length === 0 ? (
           <p>No population records have been added yet.</p>
         ) : (
+          <>
+  <PopulationChart records={populationRecords} />
           <div className="heritage-table-wrapper">
             <table className="heritage-table">
               <thead>
@@ -210,6 +267,7 @@ function VillageHeritage({ villageId }) {
               </tbody>
             </table>
           </div>
+               </>
         )}
       </section>
     </>

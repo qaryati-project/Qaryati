@@ -1,10 +1,19 @@
 
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import './Login.css'
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const from = location.state?.from
+
+  const redirectTo =
+    typeof from === 'string' &&
+    /^\/villages(?:\/[^/?#\\]+)?(?:[?#]|$)/.test(from)
+      ? from
+      : '/'
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -20,7 +29,7 @@ function Login() {
     setLoading(true)
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch('/api/v1/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -46,7 +55,8 @@ function Login() {
       setSuccess('Login successful!')
       setPassword('')
 
-    navigate('/villages', { replace: true })
+      navigate(redirectTo, { replace: true })
+
     } catch (error) {
       setError(error.message)
     } finally {
@@ -57,9 +67,8 @@ function Login() {
   return (
     <main className="login-page">
 
-      {/* Qaryati header */}
       <header className="login-header">
-        <Link to="/login" className="login-logo">
+        <Link to="/" className="login-logo">
           <span className="login-logo-icon" aria-hidden="true">
             ⌂
           </span>
@@ -71,10 +80,8 @@ function Login() {
         </span>
       </header>
 
-      {/* Main content */}
       <section className="login-content">
 
-        {/* Left side: Qaryati branding */}
         <div className="login-brand">
           <span className="login-eyebrow">
             WELCOME TO QARYATI
@@ -90,7 +97,6 @@ function Login() {
           </p>
         </div>
 
-        {/* Right side: Login form */}
         <div className="login-container">
 
           <div className="login-card-heading">
@@ -107,7 +113,6 @@ function Login() {
 
           <form onSubmit={handleSubmit}>
 
-            {/* Username */}
             <div className="login-field">
               <label htmlFor="username">
                 Username
@@ -126,7 +131,6 @@ function Login() {
               />
             </div>
 
-            {/* Password */}
             <div className="login-field">
               <label htmlFor="password">
                 Password
@@ -145,7 +149,6 @@ function Login() {
               />
             </div>
 
-            {/* Error message */}
             {error && (
               <p
                 role="alert"
@@ -155,7 +158,6 @@ function Login() {
               </p>
             )}
 
-            {/* Success message */}
             {success && (
               <p
                 role="status"
@@ -165,7 +167,6 @@ function Login() {
               </p>
             )}
 
-            {/* Login button */}
             <button
               type="submit"
               disabled={loading}
@@ -175,7 +176,6 @@ function Login() {
 
           </form>
 
-          {/* Register link */}
           <p className="login-register-link">
             Don't have an account?{' '}
             <Link to="/register">
@@ -186,7 +186,6 @@ function Login() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="login-footer">
         Discover • Preserve • Connect
       </footer>

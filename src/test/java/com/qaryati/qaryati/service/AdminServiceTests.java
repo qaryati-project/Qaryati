@@ -1,13 +1,14 @@
-
 package com.qaryati.qaryati.service;
 
 import com.qaryati.qaryati.entity.User;
 import com.qaryati.qaryati.enums.Role;
 import com.qaryati.qaryati.repository.UserRepository;
+import com.qaryati.qaryati.repository.AuditLogRepository;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -16,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
@@ -28,7 +29,9 @@ class AdminServiceTests {
     @Autowired
     private UserRepository userRepository;
 
-    // Test 1: USER cannot change roles
+    @Autowired
+    private AuditLogRepository auditLogRepository;
+
     @Test
     void userCannotChangeRoles() {
 
@@ -58,7 +61,6 @@ class AdminServiceTests {
         }
     }
 
-    // Test 2: ADMIN cannot change their own role
     @Test
     void adminCannotChangeOwnRole() {
 
@@ -82,7 +84,6 @@ class AdminServiceTests {
             );
 
             admin.setRole(Role.ADMIN);
-
             admin = userRepository.saveAndFlush(admin);
 
             Long adminId = admin.getId();
@@ -101,132 +102,183 @@ class AdminServiceTests {
         }
     }
 
-    
-@Test
-void adminCannotAssignAdminRole() {
+    @Test
+    void adminCannotAssignAdminRole() {
 
-    var authentication =
-            new UsernamePasswordAuthenticationToken(
-                    "admin_role_assignment_test",
-                    null,
-                    List.of(
-                            new SimpleGrantedAuthority("ROLE_ADMIN")
+        var authentication =
+                new UsernamePasswordAuthenticationToken(
+                        "admin_role_assignment_test",
+                        null,
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_ADMIN")
+                        )
+                );
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        try {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> adminService.changeUserRole(
+                            1L,
+                            Role.ADMIN,
+                            authentication
                     )
             );
-
-    SecurityContextHolder.getContext()
-            .setAuthentication(authentication);
-
-    try {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> adminService.changeUserRole(
-                        1L,
-                        Role.ADMIN,
-                        authentication
-                )
-        );
-    } finally {
-        SecurityContextHolder.clearContext();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
-}
 
+    @Test
+    void adminCanChangeUserRoleToEditor() {
 
-@Test
-void adminCanChangeUserRoleToEditor() {
+        var authentication =
+                new UsernamePasswordAuthenticationToken(
+                        "admin_role_change_test",
+                        null,
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_ADMIN")
+                        )
+                );
 
-    var authentication =
-            new UsernamePasswordAuthenticationToken(
-                    "admin_role_change_test",
-                    null,
-                    List.of(
-                            new SimpleGrantedAuthority("ROLE_ADMIN")
-                    )
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        try {
+            User user = new User(
+                    "role_change_target_test",
+                    "role-change-target@example.com",
+                    "encoded-password"
             );
 
-    SecurityContextHolder.getContext()
-            .setAuthentication(authentication);
+            user.setRole(Role.USER);
+            user = userRepository.saveAndFlush(user);
 
-    try {
-        User user = new User(
-                "role_change_target_test",
-                "role-change-target@example.com",
-                "encoded-password"
-        );
+            Long userId = user.getId();
 
-        user.setRole(Role.USER);
-        user = userRepository.saveAndFlush(user);
-
-        Long userId = user.getId();
-
-        adminService.changeUserRole(
-                userId,
-                Role.EDITOR,
-                authentication
-        );
-
-        userRepository.flush();
-
-        User updatedUser = userRepository.findById(userId)
-                .orElseThrow();
-
-        org.junit.jupiter.api.Assertions.assertEquals(
-                Role.EDITOR,
-                updatedUser.getRole()
-        );
-
-    } finally {
-        SecurityContextHolder.clearContext();
-    }
- }
-
-@Test
-void adminCanChangeUserRoleToVerifier() {
-
-    var authentication =
-            new UsernamePasswordAuthenticationToken(
-                    "admin_verifier_test",
-                    null,
-                    List.of(
-                            new SimpleGrantedAuthority("ROLE_ADMIN")
-                    )
+            adminService.changeUserRole(
+                    userId,
+                    Role.EDITOR,
+                    authentication
             );
 
-    SecurityContextHolder.getContext()
-            .setAuthentication(authentication);
+            userRepository.flush();
 
-    try {
-        User user = new User(
-                "verifier_target_test",
-                "verifier-target@example.com",
-                "encoded-password"
-        );
+            User updatedUser = userRepository.findById(userId)
+                    .orElseThrow();
 
-        user.setRole(Role.USER);
-        user = userRepository.saveAndFlush(user);
+            assertEquals(Role.EDITOR, updatedUser.getRole());
 
-        Long userId = user.getId();
-
-        adminService.changeUserRole(
-                userId,
-                Role.VERIFIER,
-                authentication
-        );
-
-        userRepository.flush();
-
-        User updatedUser = userRepository.findById(userId)
-                .orElseThrow();
-
-        org.junit.jupiter.api.Assertions.assertEquals(
-                Role.VERIFIER,
-                updatedUser.getRole()
-        );
-
-    } finally {
-        SecurityContextHolder.clearContext();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
-}
 
+    @Test
+    void adminCanChangeUserRoleToVerifier() {
 
+        var authentication =
+                new UsernamePasswordAuthenticationToken(
+                        "admin_verifier_test",
+                        null,
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_ADMIN")
+                        )
+                );
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        try {
+            User user = new User(
+                    "verifier_target_test",
+                    "verifier-target@example.com",
+                    "encoded-password"
+            );
+
+            user.setRole(Role.USER);
+            user = userRepository.saveAndFlush(user);
+
+            Long userId = user.getId();
+
+            adminService.changeUserRole(
+                    userId,
+                    Role.VERIFIER,
+                    authentication
+            );
+
+            userRepository.flush();
+
+            User updatedUser = userRepository.findById(userId)
+                    .orElseThrow();
+
+            assertEquals(Role.VERIFIER, updatedUser.getRole());
+
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void roleChangeShouldCreateAuditLog() {
+
+        var authentication =
+                new UsernamePasswordAuthenticationToken(
+                        "audit_admin_test",
+                        null,
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_ADMIN")
+                        )
+                );
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        try {
+            User user = new User(
+                    "audit_target_test",
+                    "audit-target@example.com",
+                    "encoded-password"
+            );
+
+            user = userRepository.saveAndFlush(user);
+
+            Long userId = user.getId();
+
+            adminService.changeUserRole(
+                    userId,
+                    Role.EDITOR,
+                    authentication
+            );
+
+            auditLogRepository.flush();
+
+            var logs = auditLogRepository
+                    .findByEntityTypeAndEntityId(
+                            "USER",
+                            userId,
+                            PageRequest.of(0, 10)
+                    );
+
+            assertEquals(1L, logs.getTotalElements());
+
+            var log = logs.getContent().get(0);
+
+            assertEquals("USER", log.getEntityType());
+            assertEquals(userId, log.getEntityId());
+            assertEquals("ROLE_CHANGED", log.getAction());
+            assertEquals("audit_admin_test", log.getPerformedBy());
+            assertEquals(
+                    "Role changed from USER to EDITOR",
+                    log.getDetails()
+            );
+
+            assertNotNull(log.getPerformedAt());
+
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
 }

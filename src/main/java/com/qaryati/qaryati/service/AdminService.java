@@ -1,4 +1,3 @@
-
 package com.qaryati.qaryati.service;
 
 import com.qaryati.qaryati.entity.User;
@@ -14,9 +13,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminService {
 
     private final UserRepository userRepository;
+    private final AuditService auditService;
 
-    public AdminService(UserRepository userRepository) {
+    public AdminService(
+            UserRepository userRepository,
+            AuditService auditService) {
+
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -45,8 +49,21 @@ public class AdminService {
             );
         }
 
+        Role oldRole = user.getRole();
+
         user.setRole(newRole);
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        if (oldRole != newRole) {
+            auditService.record(
+                    "USER",
+                    savedUser.getId(),
+                    "ROLE_CHANGED",
+                    "Role changed from " + oldRole + " to " + newRole
+            );
+        }
+
+        return savedUser;
     }
 }
