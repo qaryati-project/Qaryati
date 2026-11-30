@@ -143,7 +143,7 @@ Responsibilities include:
 - Returning HTTP responses.
 
 Business APIs generally use the /api/v1 namespace.
-Authentication endpoints use /api/auth.
+Authentication endpoints use /api/v1/auth.
 
 ### 5.3 Service Layer
 
@@ -290,7 +290,7 @@ sequenceDiagram
     participant D as PostgreSQL
 
     U->>F: Enter login credentials
-    F->>B: POST /api/auth/login
+    F->>B: POST /api/v1/auth/login
     B->>D: Retrieve user information
     D-->>B: User record
     B->>B: Validate credentials
@@ -671,3 +671,43 @@ tests and are not an additional test count.
 These results apply to the current branch snapshot.
 Project-wide performance testing and verification after
 final branch integration remain separate activities.
+
+## Post-Merge Architecture Verification
+
+Date: November 30, 2026.
+
+The architecture was verified after integrating main (cae539b)
+into the deployment branch.
+
+The integration included frontend redesign, versioned
+authentication endpoints, and user role audit logging.
+
+| Verification | Result |
+|---|---|
+| Full automated test suite | 125/125 passed |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped tests | 0 |
+| Maven build | BUILD SUCCESS |
+| Test execution time | 27.074 seconds |
+| Nearby Places HTTP security tests | 4/4 passed |
+| Versioned authentication API | Verified |
+| JWT authentication | Verified |
+| Docker deployment | Successful |
+| Flyway migrations validated | 13/13 |
+| Backend startup time | 6.155 seconds |
+
+The authentication endpoints now use the /api/v1/auth namespace.
+
+The Nearby Places security fix remains effective after
+integration with the latest main branch.
+
+The post-merge results supersede the previous automated
+test count of 124.
+
+Testing was performed using an isolated PostgreSQL test
+environment and a local Docker deployment.
+
+These results apply to the integrated branch snapshot.
+Project-wide performance testing and subsequent team
+changes require separate verification.

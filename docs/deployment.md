@@ -227,8 +227,8 @@ The following endpoints were used:
 
 | Method | Endpoint | Result |
 |---|---|---|
-| POST | /api/auth/register | User registered |
-| POST | /api/auth/login | JWT token received |
+| POST | /api/v1/auth/register | User registered |
+| POST | /api/v1/auth/login | JWT token received |
 | GET | /api/v1/villages | HTTP 401 without JWT |
 | GET | /api/v1/villages | HTTP 200 with JWT |
 
@@ -358,3 +358,45 @@ not the shared Neon database.
 These results apply to the tested branch snapshot.
 They do not include k6 performance testing or changes
 from other branches that have not yet been integrated.
+
+## Post-Merge Deployment Verification
+
+Date: November 30, 2026.
+
+The deployment branch was integrated with main (cae539b),
+including the versioned authentication API and frontend updates.
+
+| Verification | Result |
+|---|---|
+| Full automated test suite | 125/125 passed |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped tests | 0 |
+| Maven build | BUILD SUCCESS |
+| Test execution time | 27.074 seconds |
+| Docker image build | Successful |
+| Docker build time | 92.2 seconds |
+| PostgreSQL connection | Successful |
+| Flyway migrations validated | 13/13 |
+| Database schema version | 13 |
+| Backend startup time | 6.155 seconds |
+| POST /api/v1/auth/register | HTTP 201 |
+| POST /api/v1/auth/login | JWT received |
+| Authenticated GET /api/v1/villages | HTTP 200 |
+| Nearby places for approved village | HTTP 200 |
+| Nearby places for draft village as USER | HTTP 404 |
+| Nearby place creation as USER | HTTP 403 |
+| Nearby places without JWT | HTTP 401 |
+
+All four nearby-place HTTP security checks passed.
+
+Temporary test villages, nearby places, and the newly created
+test user were removed successfully. The isolated test database
+container and test network were also removed.
+
+The main Docker deployment remains operational.
+
+These post-merge results supersede the earlier regression
+results of 124 automated tests. Verification was performed
+locally and does not represent production deployment or
+project-wide performance testing.
