@@ -2,6 +2,7 @@
 package com.qaryati.qaryati.controller;
 
 import com.qaryati.qaryati.entity.User;
+import com.qaryati.qaryati.enums.Role;
 import com.qaryati.qaryati.repository.UserRepository;
 import com.qaryati.qaryati.service.JwtService;
 
@@ -94,6 +95,7 @@ class SecurityIntegrationTests {
                 "encoded-test-password"
         );
 
+        editor.setRole(Role.EDITOR);
         userRepository.saveAndFlush(editor);
 
         String token = jwtService.generateToken(editor.getUsername());
@@ -115,7 +117,7 @@ class SecurityIntegrationTests {
                 }
                 """;
 
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidRequest))
                 .andExpect(status().isBadRequest());
@@ -133,7 +135,7 @@ class SecurityIntegrationTests {
                 }
                 """;
 
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidRequest))
                 .andExpect(status().isBadRequest())
@@ -145,7 +147,7 @@ class SecurityIntegrationTests {
     @Test
     void unknownAuthEndpointShouldRequireAuthentication() throws Exception {
 
-        mockMvc.perform(get("/api/auth/profile"))
+        mockMvc.perform(get("/api/v1/auth/profile"))
                 .andExpect(status().isUnauthorized());
     }
 }
