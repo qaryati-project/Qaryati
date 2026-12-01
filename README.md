@@ -1,4 +1,4 @@
-# Qaryati – Palestinian Villages Knowledge Platform
+﻿# Qaryati – Palestinian Villages Knowledge Platform
 
 ## 1. Project Overview
 
@@ -74,7 +74,7 @@ The frontend communicates with the backend through REST APIs. The backend proces
 
 ### Architecture Diagram
 
-The complete architecture diagram will be added after the final team integration.
+The complete architecture diagram, layer responsibilities, architectural trade-offs, and deployment architecture are available in the [Software Architecture Documentation](docs/architecture.md).
 
 ## 5. Main Features
 
@@ -262,7 +262,7 @@ The integration supports geographical information used by the village platform.
 
 The frontend also presents village locations using OpenStreetMap-based maps.
 
-Additional integration and configuration details will be included in the final geography documentation.
+The external integration documentation covers caching, rate limiting, timeout configuration, retry strategy, error handling, graceful degradation, and automated tests. See [External API Integration](docs/external-api-integration.md).
 
 ## 12. Native SQL
 
@@ -335,7 +335,32 @@ npm run build
 
 ## 14. Docker and Deployment
 
-Docker and Docker Compose configuration, container startup instructions, and deployment documentation will be added after the deployment work is integrated into the main branch.
+The backend and PostgreSQL database are containerized using Docker and Docker Compose.
+
+The Docker Compose configuration includes:
+
+- Spring Boot backend exposed on port 8080.
+- PostgreSQL 16 database container.
+- Persistent database storage using a Docker volume.
+- Database health checks and service startup dependencies.
+- Environment variables for database credentials and JWT secrets.
+
+Required Docker environment variables:
+
+| Variable | Description |
+|---|---|
+| QARYATI_DOCKER_DB_PASSWORD | PostgreSQL container password |
+| QARYATI_DOCKER_JWT_SECRET | Base64-encoded JWT signing secret |
+
+After configuring these variables, run:
+
+```bash
+docker compose up --build -d
+```
+
+The Docker database is separate from the shared Neon database. The React frontend is started separately using npm.
+
+For complete configuration, startup instructions, testing results, persistence, and troubleshooting, see the [Docker Deployment Guide](docs/deployment.md).
 
 ## 15. API Documentation
 
@@ -406,7 +431,7 @@ Tests must not run against the shared Neon database.
 
 Before running Maven tests, configure the datasource and Flyway connection to use the local test database, and use a separate test JWT secret.
 
-### Latest Verified Test Results
+### Previous Authentication and Frontend Integration Test Results
 
 Test execution date: November 30, 2026.
 
@@ -420,9 +445,25 @@ Test execution date: November 30, 2026.
 | Build Status | SUCCESS |
 | Execution Time | 31.828 seconds |
 
-These results were obtained before the remaining team features were integrated.
+These results were obtained before the Docker and geography updates were integrated.
 
-The complete test suite must be executed again after final integration.
+### Latest Documented Post-Merge Results
+
+Following the integration of the Docker and geography updates in Pull Request #16, the team documented the following results:
+
+| Metric | Result |
+|---|---|
+| Total Backend Tests | 125 |
+| Passed | 125 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Maven Build | SUCCESS |
+| Nearby Places HTTP Security Checks | 4/4 passed |
+
+Detailed verification results are available in the [Architecture Documentation](docs/architecture.md) and [Deployment Guide](docs/deployment.md).
+
+The complete test suite must be executed again after all remaining team features are integrated.
 
 ### Frontend Testing
 
