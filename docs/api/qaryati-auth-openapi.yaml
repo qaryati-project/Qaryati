@@ -1,0 +1,242 @@
+openapi: 3.0.3
+info:
+  title: Qaryati Authentication and Administration API
+  version: 1.0.0
+  description: |
+    Authentication and user role management for Qaryati – Palestinian Villages Knowledge Platform.
+    Register creates a USER account. Login returns a signed JWT as plain text, valid for one hour.
+    Send the token in the Authorization header as Bearer <token> when calling protected endpoints.
+    Roles are loaded from the database when authenticated requests are processed.
+    Use an isolated local test database for write operations during API testing.
+servers:
+  - url: http://localhost:8080
+    description: Local backend (configure an isolated test database before write requests)
+tags:
+  - name: Authentication
+    description: Account registration and login
+  - name: Admin & User Management
+    description: Administrator-only user role management
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new user
+      operationId: registerUser
+      description: Creates an account with the default USER role. Passwords are hashed using BCrypt. Usernames and email addresses must be unique.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              username: example_user
+              email: example_user@example.com
+              password: ExamplePassword123!
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: 'User registered successfully: example_user'
+        '400':
+          description: Invalid fields or malformed request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                shortPassword:
+                  value:
+                    error: Password must be at least 8 characters
+                malformedBody:
+                  value:
+                    error: Malformed request body or invalid field value
+        '409':
+          description: Username or email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                duplicateUsername:
+                  value:
+                    error: Username is already taken
+                duplicateEmail:
+                  value:
+                    error: Email is already registered
+  /api/v1/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Log in and obtain a JWT
+      operationId: loginUser
+      description: Validates username and password. Returns a signed JWT as a raw string, not a JSON object. Token lifetime is one hour.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: example_user
+              password: ExamplePassword123!
+      responses:
+        '200':
+          description: Signed JWT (placeholder example, not a usable token)
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: '<JWT_TOKEN>'
+        '400':
+          description: Invalid fields or malformed request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Malformed request body or invalid field value
+        '401':
+          description: Invalid username or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Invalid username or password
+  /api/v1/admin/users/{userId}/role:
+    put:
+      tags: [Admin & User Management]
+      summary: Change a user's role
+      operationId: changeUserRole
+      description: |
+        Requires ADMIN role. Allowed assignments are USER, EDITOR and VERIFIER.
+        Assigning ADMIN or changing one's own role is not permitted.
+        An actual role change is recorded in the audit log with the actor, timestamp, target user ID, and old and new roles, within the same transaction.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: Target user's database ID
+          schema:
+            type: integer
+            format: int64
+          example: 25
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeRoleRequest'
+            example:
+              role: EDITOR
+      responses:
+        '200':
+          description: Updated user summary (does not expose password)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRoleResponse'
+              example:
+                id: 25
+                username: example_user
+                role: EDITOR
+        '400':
+          description: Invalid role assignment, missing user, self-role change, or malformed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidRole:
+                  value:
+                    error: Invalid role assignment
+                selfChange:
+                  value:
+                    error: You cannot change your own role
+                missingUser:
+                  value:
+                    error: User not found
+                malformedBody:
+                  value:
+                    error: Malformed request body or invalid field value
+        '401':
+          description: Missing, invalid or expired JWT. Security-layer response body is not guaranteed to follow the controller error schema.
+        '403':
+          description: Authenticated user lacks the ADMIN role. Method-level access denial uses the error schema below; security-layer responses may differ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: You do not have permission to perform this action
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Must not be blank
+        email:
+          type: string
+          format: email
+          description: Must not be blank and must be a valid email address
+        password:
+          type: string
+          format: password
+          minLength: 8
+          writeOnly: true
+          description: Must not be blank
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Must not be blank
+        password:
+          type: string
+          format: password
+          minLength: 1
+          writeOnly: true
+          description: Must not be blank
+    ChangeRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [USER, EDITOR, VERIFIER]
+    UserRoleResponse:
+      type: object
+      required: [id, username, role]
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        role:
+          type: string
+          enum: [USER, ADMIN, EDITOR, VERIFIER]
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
