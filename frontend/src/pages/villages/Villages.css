@@ -839,3 +839,38 @@ body,
 .villages-controls .villages-reset {
   margin: 8px 0 0;
 }
+
+.villages-page {
+  background-image:
+    linear-gradient(
+      rgba(248, 245, 237, 0.62),
+      rgba(248, 245, 237, 0.62)
+    ),
+    url('/images/village-bg.png');
+}
+
+.villages-page .villages-hero h1,
+.villages-page .villages-hero h1 span {
+  color: #123324;
+  text-shadow: 0 2px 6px rgba(255, 255, 255, 0.55);
+}
+
+.villages-page .villages-hero p {
+  color: #163326;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.8;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.7);
+}
+
+.villages-controls .villages-search label,
+.villages-controls .villages-filter label {
+  color: #123324;
+  font-size: 18px;
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.8);
+}
+
+.villages-controls .villages-search input::placeholder {
+  color: #65756b;
+}
