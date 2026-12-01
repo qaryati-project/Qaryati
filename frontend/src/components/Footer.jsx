@@ -78,7 +78,7 @@ function Footer() {
             Palestinian heritage and village stories.
           </p>
 
-          <span>Contact details coming soon.</span>
+          <span>Developed as part of the Advanced Software Engineering course.</span>
 
         </div>
 
