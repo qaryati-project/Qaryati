@@ -1,0 +1,1178 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Qaryati — Village Core APIs",
+    "version": "1.0.0",
+    "description": "Agriculture, local economy and selected public facilities. Village workflow controls visibility and editing."
+  },
+  "servers": [
+    {
+      "description": "Local development server",
+      "url": "http://localhost:8080"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Economic Activities"
+    },
+    {
+      "name": "Public Facilities"
+    }
+  ],
+  "paths": {
+    "/api/v1/villages/{villageId}/economic-activities": {
+      "get": {
+        "tags": [
+          "Economic Activities"
+        ],
+        "summary": "List Economic Activities",
+        "operationId": "listEconomicActivitys",
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AGRICULTURAL_PRODUCT",
+                "CROP",
+                "CRAFT",
+                "INDUSTRY",
+                "OTHER"
+              ]
+            },
+            "description": "Optional exact type filter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EconomicActivityResponse"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 18,
+                    "villageId": 74,
+                    "nameAr": "زراعة الزيتون",
+                    "nameEn": "Olive Cultivation",
+                    "activityType": "CROP",
+                    "description": "Example village information",
+                    "sourceId": null,
+                    "createdBy": "core_admin",
+                    "createdAt": "2026-12-02T15:31:49Z",
+                    "updatedBy": null,
+                    "updatedAt": "2026-12-02T15:31:49Z"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Economic Activities"
+        ],
+        "summary": "Create economic activity",
+        "operationId": "createEconomicActivity",
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicActivityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification)."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EconomicActivityRequest"
+              },
+              "example": {
+                "nameAr": "زراعة الزيتون",
+                "nameEn": "Olive Cultivation",
+                "activityType": "CROP",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/villages/{villageId}/economic-activities/{activityId}": {
+      "get": {
+        "tags": [
+          "Economic Activities"
+        ],
+        "summary": "Get economic activity",
+        "operationId": "getEconomicActivity",
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages. Record must belong to the specified village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 18
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicActivityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Economic Activities"
+        ],
+        "summary": "Update economic activity",
+        "operationId": "updateEconomicActivity",
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 18
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicActivityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification)."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EconomicActivityRequest"
+              },
+              "example": {
+                "nameAr": "زراعة الزيتون",
+                "nameEn": "Olive Cultivation",
+                "activityType": "CROP",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Economic Activities"
+        ],
+        "summary": "Delete economic activity",
+        "operationId": "deleteEconomicActivity",
+        "description": "ADMIN only. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 18
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification)."
+          }
+        }
+      }
+    },
+    "/api/v1/villages/{villageId}/public-facilities": {
+      "get": {
+        "tags": [
+          "Public Facilities"
+        ],
+        "summary": "List Public Facilities",
+        "operationId": "listPublicFacilitys",
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHOOL",
+                "CLINIC",
+                "LIBRARY",
+                "COMMUNITY_CENTER",
+                "PARK",
+                "SPORTS_FACILITY",
+                "OTHER"
+              ]
+            },
+            "description": "Optional exact type filter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicFacilityResponse"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 18,
+                    "villageId": 74,
+                    "nameAr": "مدرسة القرية",
+                    "nameEn": "Village School",
+                    "facilityType": "SCHOOL",
+                    "description": "Example village information",
+                    "sourceId": null,
+                    "createdBy": "core_admin",
+                    "createdAt": "2026-12-02T15:31:49Z",
+                    "updatedBy": null,
+                    "updatedAt": "2026-12-02T15:31:49Z"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Public Facilities"
+        ],
+        "summary": "Create public facility",
+        "operationId": "createPublicFacility",
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicFacilityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification)."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicFacilityRequest"
+              },
+              "example": {
+                "nameAr": "مدرسة القرية",
+                "nameEn": "Village School",
+                "facilityType": "SCHOOL",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/villages/{villageId}/public-facilities/{facilityId}": {
+      "get": {
+        "tags": [
+          "Public Facilities"
+        ],
+        "summary": "Get public facility",
+        "operationId": "getPublicFacility",
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages. Record must belong to the specified village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 18
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicFacilityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Public Facilities"
+        ],
+        "summary": "Update public facility",
+        "operationId": "updatePublicFacility",
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 18
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicFacilityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification)."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicFacilityRequest"
+              },
+              "example": {
+                "nameAr": "مدرسة القرية",
+                "nameEn": "Village School",
+                "facilityType": "SCHOOL",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Public Facilities"
+        ],
+        "summary": "Delete public facility",
+        "operationId": "deletePublicFacility",
+        "description": "ADMIN only. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 74
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 18
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification)."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "EconomicActivityRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "activityType"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "activityType": {
+            "type": "string",
+            "enum": [
+              "AGRICULTURAL_PRODUCT",
+              "CROP",
+              "CRAFT",
+              "INDUSTRY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Optional existing source ID"
+          }
+        },
+        "example": {
+          "nameAr": "زراعة الزيتون",
+          "nameEn": "Olive Cultivation",
+          "activityType": "CROP",
+          "description": "Example village information",
+          "sourceId": null
+        }
+      },
+      "EconomicActivityResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "activityType": {
+            "type": "string",
+            "enum": [
+              "AGRICULTURAL_PRODUCT",
+              "CROP",
+              "CRAFT",
+              "INDUSTRY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Optional existing source ID"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "id": 18,
+          "villageId": 74,
+          "nameAr": "زراعة الزيتون",
+          "nameEn": "Olive Cultivation",
+          "activityType": "CROP",
+          "description": "Example village information",
+          "sourceId": null,
+          "createdBy": "core_admin",
+          "createdAt": "2026-12-02T15:31:49Z",
+          "updatedBy": null,
+          "updatedAt": "2026-12-02T15:31:49Z"
+        }
+      },
+      "PublicFacilityRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "facilityType"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "facilityType": {
+            "type": "string",
+            "enum": [
+              "SCHOOL",
+              "CLINIC",
+              "LIBRARY",
+              "COMMUNITY_CENTER",
+              "PARK",
+              "SPORTS_FACILITY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Optional existing source ID"
+          }
+        },
+        "example": {
+          "nameAr": "مدرسة القرية",
+          "nameEn": "Village School",
+          "facilityType": "SCHOOL",
+          "description": "Example village information",
+          "sourceId": null
+        }
+      },
+      "PublicFacilityResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "facilityType": {
+            "type": "string",
+            "enum": [
+              "SCHOOL",
+              "CLINIC",
+              "LIBRARY",
+              "COMMUNITY_CENTER",
+              "PARK",
+              "SPORTS_FACILITY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Optional existing source ID"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "id": 18,
+          "villageId": 74,
+          "nameAr": "مدرسة القرية",
+          "nameEn": "Village School",
+          "facilityType": "SCHOOL",
+          "description": "Example village information",
+          "sourceId": null,
+          "createdBy": "core_admin",
+          "createdAt": "2026-12-02T15:31:49Z",
+          "updatedBy": null,
+          "updatedAt": "2026-12-02T15:31:49Z"
+        }
+      }
+    }
+  }
+}
