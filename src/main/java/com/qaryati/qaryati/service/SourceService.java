@@ -8,6 +8,8 @@ import com.qaryati.qaryati.repository.HistoricalEventRepository;
 import com.qaryati.qaryati.repository.LandmarkRepository;
 import com.qaryati.qaryati.repository.PopulationRecordRepository;
 import com.qaryati.qaryati.repository.SourceRepository;
+import com.qaryati.qaryati.repository.EconomicActivityRepository;
+import com.qaryati.qaryati.repository.PublicFacilityRepository;
 import com.qaryati.qaryati.repository.VillageHistoryRepository;
 
 import org.springframework.data.domain.Page;
@@ -28,6 +30,8 @@ public class SourceService {
     private final HistoricalEventRepository historicalEventRepository;
     private final LandmarkRepository landmarkRepository;
     private final VillageHistoryRepository villageHistoryRepository;
+    private final EconomicActivityRepository economicActivityRepository;
+    private final PublicFacilityRepository publicFacilityRepository;
     private final AuditService auditService;
 
     public SourceService(
@@ -36,6 +40,8 @@ public class SourceService {
             HistoricalEventRepository historicalEventRepository,
             LandmarkRepository landmarkRepository,
             VillageHistoryRepository villageHistoryRepository,
+            EconomicActivityRepository economicActivityRepository,
+            PublicFacilityRepository publicFacilityRepository,
             AuditService auditService) {
 
         this.sourceRepository = sourceRepository;
@@ -43,6 +49,8 @@ public class SourceService {
         this.historicalEventRepository = historicalEventRepository;
         this.landmarkRepository = landmarkRepository;
         this.villageHistoryRepository = villageHistoryRepository;
+        this.economicActivityRepository = economicActivityRepository;
+        this.publicFacilityRepository = publicFacilityRepository;
         this.auditService = auditService;
     }
 
@@ -120,7 +128,9 @@ public class SourceService {
         return populationRecordRepository.existsBySourceId(sourceId)
                 || historicalEventRepository.existsBySourceId(sourceId)
                 || landmarkRepository.existsBySourceId(sourceId)
-                || villageHistoryRepository.existsBySourceId(sourceId);
+                || villageHistoryRepository.existsBySourceId(sourceId)
+                || economicActivityRepository.existsBySourceId(sourceId)
+                || publicFacilityRepository.existsBySourceId(sourceId);
     }
 
     private Source find(Long sourceId) {

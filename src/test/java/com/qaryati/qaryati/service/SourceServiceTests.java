@@ -9,6 +9,8 @@ import com.qaryati.qaryati.repository.HistoricalEventRepository;
 import com.qaryati.qaryati.repository.LandmarkRepository;
 import com.qaryati.qaryati.repository.PopulationRecordRepository;
 import com.qaryati.qaryati.repository.SourceRepository;
+import com.qaryati.qaryati.repository.EconomicActivityRepository;
+import com.qaryati.qaryati.repository.PublicFacilityRepository;
 import com.qaryati.qaryati.repository.VillageHistoryRepository;
 
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,12 @@ class SourceServiceTests {
 
     @Mock
     private AuditService auditService;
+
+    @Mock
+    private EconomicActivityRepository economicActivityRepository;
+
+    @Mock
+    private PublicFacilityRepository publicFacilityRepository;
 
     @InjectMocks
     private SourceService sourceService;
@@ -102,4 +110,41 @@ class SourceServiceTests {
         assertThrows(ResourceNotFoundException.class,
                 () -> sourceService.get(99L));
     }
+
+    @Test
+    void deleteIsBlockedWhileSourceIsUsedByEconomicActivity() {
+        Source source = new Source();
+        source.setTitle("Agriculture Report");
+
+        when(sourceRepository.findById(3L))
+                .thenReturn(Optional.of(source));
+
+        when(economicActivityRepository.existsBySourceId(3L))
+                .thenReturn(true);
+
+        assertThrows(IllegalStateException.class,
+                () -> sourceService.delete(3L));
+
+        verify(sourceRepository, never())
+                .delete(any(Source.class));
+    }
+
+    @Test
+    void deleteIsBlockedWhileSourceIsUsedByPublicFacility() {
+        Source source = new Source();
+        source.setTitle("Community Facilities Report");
+
+        when(sourceRepository.findById(4L))
+                .thenReturn(Optional.of(source));
+
+        when(publicFacilityRepository.existsBySourceId(4L))
+                .thenReturn(true);
+
+        assertThrows(IllegalStateException.class,
+                () -> sourceService.delete(4L));
+
+        verify(sourceRepository, never())
+                .delete(any(Source.class));
+    }
+
 }
