@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getVillages } from '../../services/villageService'
@@ -21,6 +20,11 @@ const features = [
     description: 'Build a deeper connection with Palestine and its rich heritage.',
   },
 ]
+
+const villageImages = {
+  sebastia: '/images/sebastia.png',
+  battir: '/images/battir.jpg',
+}
 
 function FeatureIcon({ type }) {
   return (
@@ -59,15 +63,15 @@ function FeatureIcon({ type }) {
 function FeaturedVillage({ village }) {
   const [imageError, setImageError] = useState(false)
 
-  const isSebastia =
-    village.nameEn?.trim().toLowerCase() === 'sebastia'
+  const villageName = village.nameEn?.trim().toLowerCase()
+  const image = villageImages[villageName]
 
   return (
     <article className="qh-village-card">
 
-      {isSebastia && !imageError ? (
+      {image && !imageError ? (
         <img
-          src="/images/sebastia.png"
+          src={image}
           alt={village.nameEn}
           onError={() => setImageError(true)}
         />
@@ -141,8 +145,6 @@ function Home() {
 
   return (
     <div className="q-home">
-
-
 
       <main>
 
@@ -322,8 +324,6 @@ function Home() {
         </section>
 
       </main>
-
-
 
     </div>
   )
