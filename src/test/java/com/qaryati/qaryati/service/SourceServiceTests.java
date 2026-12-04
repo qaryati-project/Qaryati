@@ -11,6 +11,7 @@ import com.qaryati.qaryati.repository.PopulationRecordRepository;
 import com.qaryati.qaryati.repository.SourceRepository;
 import com.qaryati.qaryati.repository.EconomicActivityRepository;
 import com.qaryati.qaryati.repository.PublicFacilityRepository;
+import com.qaryati.qaryati.repository.CulturalCharacteristicRepository;
 import com.qaryati.qaryati.repository.VillageHistoryRepository;
 
 import org.junit.jupiter.api.Test;
@@ -54,6 +55,9 @@ class SourceServiceTests {
 
     @Mock
     private PublicFacilityRepository publicFacilityRepository;
+
+    @Mock
+    private CulturalCharacteristicRepository culturalCharacteristicRepository;
 
     @InjectMocks
     private SourceService sourceService;
@@ -147,4 +151,22 @@ class SourceServiceTests {
                 .delete(any(Source.class));
     }
 
+
+    @Test
+    void deleteIsBlockedWhileSourceIsUsedByACulturalCharacteristic() {
+        Source source = new Source();
+        source.setTitle("Heritage book");
+
+        when(sourceRepository.findById(5L))
+                .thenReturn(Optional.of(source));
+
+        when(culturalCharacteristicRepository.existsBySourceId(5L))
+                .thenReturn(true);
+
+        assertThrows(IllegalStateException.class,
+                () -> sourceService.delete(5L));
+
+        verify(sourceRepository, never())
+                .delete(any(Source.class));
+    }
 }
