@@ -1,0 +1,2752 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Qaryati - Sources, Population, History, Heritage and Audit API",
+    "description": "Provenance and heritage APIs of Qaryati - Palestinian Villages Knowledge Platform:\nsources (references), population records, historical overview, timeline events,\nlandmarks, cultural characteristics and the audit log.\n\n**Authentication.** Every endpoint requires a JWT. Obtain it from `POST /api/v1/auth/login`\n(see the Authentication API document) and send it as `Authorization: Bearer <token>`.\n\n**Roles.** `USER` (read only), `EDITOR` (create / update), `VERIFIER` (verify population,\nread audit log), `ADMIN` (everything, including delete).\n\n**Village visibility.** A `USER` only sees data of villages whose status is `APPROVED`;\notherwise the API answers 404. EDITOR, VERIFIER and ADMIN see all villages.\n\n**Write rule.** Creating, updating or deleting village data (population, history, events,\nlandmarks, cultural characteristics) is only allowed while the village status is `DRAFT`\nor `REJECTED`; otherwise the API answers 409. Verifying a population record is allowed\non any village status.\n\n**Provenance.** Population records require a `sourceId`; history, events, landmarks and\ncultural characteristics accept an optional `sourceId`. An unknown `sourceId` answers 404.\n\n**Audit.** Every create, update, delete and verify writes an audit entry in the same\ntransaction as the change.\n\n**Errors.** All errors use one JSON body: `{\"error\": \"message\"}`.\nA missing or invalid token answers 401 (no JSON body).\n",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "Sources"
+    },
+    {
+      "name": "Population"
+    },
+    {
+      "name": "History"
+    },
+    {
+      "name": "Historical Events"
+    },
+    {
+      "name": "Landmarks"
+    },
+    {
+      "name": "Cultural Characteristics"
+    },
+    {
+      "name": "Audit Log"
+    }
+  ],
+  "paths": {
+    "/api/v1/sources": {
+      "get": {
+        "summary": "List and search sources",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. Sorted by title. Page size must be 1-100.",
+        "operationId": "listSources",
+        "tags": [
+          "Sources"
+        ],
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "description": "Case-insensitive \"contains\" filter on the title",
+            "required": false,
+            "example": "Palestine",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page number",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of sources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMeta"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "content": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SourceResponse"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a source",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR.",
+        "operationId": "createSource",
+        "tags": [
+          "Sources"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRequest"
+              },
+              "example": {
+                "title": "Palestine Remembered - Village Statistics 1945",
+                "sourceType": "CENSUS",
+                "author": "British Mandate Government",
+                "publisher": "Government of Palestine",
+                "publicationYear": 1945,
+                "url": "https://example.org/village-statistics-1945"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Source created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/sources/{sourceId}": {
+      "get": {
+        "summary": "Get one source",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN.",
+        "operationId": "getSource",
+        "tags": [
+          "Sources"
+        ],
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The source",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update a source",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR. Values before and after are written to the audit log.",
+        "operationId": "updateSource",
+        "tags": [
+          "Sources"
+        ],
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Source updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a source",
+        "deprecated": false,
+        "description": "Roles - ADMIN. A source that is referenced by any record cannot be deleted.",
+        "operationId": "deleteSource",
+        "tags": [
+          "Sources"
+        ],
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Source deleted",
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "description": "Source is still in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Source is referenced by existing records and cannot be deleted"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/population": {
+      "get": {
+        "summary": "Population history of a village",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. Sorted by reference year ascending, then id.",
+        "operationId": "getPopulationHistory",
+        "tags": [
+          "Population"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Population records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PopulationRecordResponse"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add a population record",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR. The reference year cannot be in the future. The same source cannot\ngive two records for the same village and year (409). Records from different sources\nthat disagree are all kept and marked `DISPUTED` until a VERIFIER confirms one.\n",
+        "operationId": "createPopulationRecord",
+        "tags": [
+          "Population"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PopulationRecordRequest"
+              },
+              "example": {
+                "population": 2200,
+                "referenceYear": 1945,
+                "sourceId": 3,
+                "notes": "Village statistics of 1945"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Record created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationRecordResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "description": "Village is not editable, or the source already has a record for this village and year",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "villageLocked": {
+                    "summary": "villageLocked",
+                    "value": {
+                      "error": "Only DRAFT or REJECTED villages can be modified"
+                    }
+                  },
+                  "duplicate": {
+                    "summary": "duplicate",
+                    "value": {
+                      "error": "This source already has a record for this village and year; update it instead"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/population/{recordId}": {
+      "put": {
+        "summary": "Update a population record",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR. Statuses of the records of the affected years are recalculated.",
+        "operationId": "updatePopulationRecord",
+        "tags": [
+          "Population"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PopulationRecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Record updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationRecordResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a population record",
+        "deprecated": false,
+        "description": "Roles - ADMIN.",
+        "operationId": "deletePopulationRecord",
+        "tags": [
+          "Population"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Record deleted",
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/population/{recordId}/verify": {
+      "post": {
+        "summary": "Verify a population record",
+        "deprecated": false,
+        "description": "Roles - ADMIN, VERIFIER. No request body. Allowed on any village status.\nRefused (409) if the record is already verified, or if another verified record with a\ndifferent value exists for the same year.\n",
+        "operationId": "verifyPopulationRecord",
+        "tags": [
+          "Population"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationRecordResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "description": "Already verified, or conflicts with a verified record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "alreadyVerified": {
+                    "summary": "alreadyVerified",
+                    "value": {
+                      "error": "Record is already verified"
+                    }
+                  },
+                  "conflict": {
+                    "summary": "conflict",
+                    "value": {
+                      "error": "Another verified record with a different value already exists for this year"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/population/latest": {
+      "get": {
+        "summary": "Latest population of every village",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. One row per village (native SQL `DISTINCT ON`).\nFor the same year, VERIFIED wins over UNVERIFIED, and that over DISPUTED.\n",
+        "operationId": "getLatestPopulation",
+        "tags": [
+          "Population"
+        ],
+        "parameters": [
+          {
+            "name": "governorate",
+            "in": "query",
+            "description": "Optional governorate filter",
+            "required": false,
+            "example": "Nablus",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest record per village",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LatestPopulationResponse"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/history": {
+      "get": {
+        "summary": "Get the historical overview",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. Answers 404 if the village has no overview yet.",
+        "operationId": "getVillageHistory",
+        "tags": [
+          "History"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageHistoryResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Create or replace the historical overview",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR. There is one overview per village; PUT creates it or replaces it.",
+        "operationId": "saveVillageHistory",
+        "tags": [
+          "History"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VillageHistoryRequest"
+              },
+              "example": {
+                "overview": "Sebastia is an ancient town north-west of Nablus ...",
+                "sourceId": 2
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Overview saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageHistoryResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete the historical overview",
+        "deprecated": false,
+        "description": "Roles - ADMIN.",
+        "operationId": "deleteVillageHistory",
+        "tags": [
+          "History"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Overview deleted",
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/history-events": {
+      "get": {
+        "summary": "Timeline of a village",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. Sorted by start year ascending, then id.",
+        "operationId": "getHistoricalEvents",
+        "tags": [
+          "Historical Events"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Timeline entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoricalEventResponse"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add a timeline event",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR. `endYear` cannot be before `startYear`.",
+        "operationId": "createHistoricalEvent",
+        "tags": [
+          "Historical Events"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoricalEventRequest"
+              },
+              "example": {
+                "title": "Roman rebuilding of Samaria",
+                "description": "Herod rebuilt the city as Sebaste.",
+                "startYear": -27,
+                "endYear": null,
+                "sourceId": 2
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Event created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricalEventResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/history-events/{eventId}": {
+      "put": {
+        "summary": "Update a timeline event",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR.",
+        "operationId": "updateHistoricalEvent",
+        "tags": [
+          "Historical Events"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoricalEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Event updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricalEventResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a timeline event",
+        "deprecated": false,
+        "description": "Roles - ADMIN.",
+        "operationId": "deleteHistoricalEvent",
+        "tags": [
+          "Historical Events"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Event deleted",
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/landmarks": {
+      "get": {
+        "summary": "List landmarks of a village",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. Sorted by Arabic name.",
+        "operationId": "getLandmarks",
+        "tags": [
+          "Landmarks"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Optional landmark type filter (an unknown value answers 400)",
+            "required": false,
+            "example": {},
+            "schema": {
+              "$ref": "#/components/schemas/LandmarkType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Landmarks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LandmarkResponse"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add a landmark",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR. Latitude and longitude are optional but must be sent together.",
+        "operationId": "createLandmark",
+        "tags": [
+          "Landmarks"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LandmarkRequest"
+              },
+              "example": {
+                "nameAr": "المسرح الروماني",
+                "nameEn": "Roman Theater",
+                "landmarkType": "ARCHAEOLOGICAL_SITE",
+                "description": "Roman theater on the western slope.",
+                "latitude": 32.2766,
+                "longitude": 35.1928,
+                "sourceId": 2
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Landmark created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandmarkResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/landmarks/{landmarkId}": {
+      "put": {
+        "summary": "Update a landmark",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR.",
+        "operationId": "updateLandmark",
+        "tags": [
+          "Landmarks"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "landmarkId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LandmarkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Landmark updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandmarkResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a landmark",
+        "deprecated": false,
+        "description": "Roles - ADMIN.",
+        "operationId": "deleteLandmark",
+        "tags": [
+          "Landmarks"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "landmarkId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Landmark deleted",
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/cultural-characteristics": {
+      "get": {
+        "summary": "List cultural characteristics of a village",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN. Sorted by id.",
+        "operationId": "getCulturalCharacteristics",
+        "tags": [
+          "Cultural Characteristics"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Optional type filter (an unknown value answers 400)",
+            "required": false,
+            "example": {},
+            "schema": {
+              "$ref": "#/components/schemas/CulturalCharacteristicType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cultural characteristics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CulturalCharacteristicResponse"
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add a cultural characteristic",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR.",
+        "operationId": "createCulturalCharacteristic",
+        "tags": [
+          "Cultural Characteristics"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CulturalCharacteristicRequest"
+              },
+              "example": {
+                "nameAr": "التطريز التقليدي",
+                "nameEn": "Traditional embroidery",
+                "characteristicType": "TRADITIONAL_CRAFT",
+                "description": "Hand embroidery passed down between generations.",
+                "sourceId": 2
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Characteristic created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CulturalCharacteristicResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/cultural-characteristics/{characteristicId}": {
+      "get": {
+        "summary": "Get one cultural characteristic",
+        "deprecated": false,
+        "description": "Roles - USER, EDITOR, VERIFIER, ADMIN.",
+        "operationId": "getCulturalCharacteristic",
+        "tags": [
+          "Cultural Characteristics"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "characteristicId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The characteristic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CulturalCharacteristicResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update a cultural characteristic",
+        "deprecated": false,
+        "description": "Roles - ADMIN, EDITOR.",
+        "operationId": "updateCulturalCharacteristic",
+        "tags": [
+          "Cultural Characteristics"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "characteristicId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CulturalCharacteristicRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Characteristic updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CulturalCharacteristicResponse"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete a cultural characteristic",
+        "deprecated": false,
+        "description": "Roles - ADMIN.",
+        "operationId": "deleteCulturalCharacteristic",
+        "tags": [
+          "Cultural Characteristics"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "characteristicId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Characteristic deleted",
+            "headers": {}
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Village, source, record or resource not found, or the village is not visible to the user"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "The village is not DRAFT or REJECTED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-log": {
+      "get": {
+        "summary": "Search the audit log",
+        "deprecated": false,
+        "description": "Roles - ADMIN, VERIFIER. Newest first. `entityId` is only applied together with `entityType`.\nPage size must be 1-100.\n",
+        "operationId": "searchAuditLog",
+        "tags": [
+          "Audit Log"
+        ],
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "example": "PopulationRecord",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page number",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of audit entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMeta"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "content": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AuditLogResponse"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Missing or invalid JWT (no JSON body)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "The role is not allowed to perform this action"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth1": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "PageMeta": {
+        "type": "object",
+        "description": "Spring Data page envelope (only the main fields are listed)",
+        "properties": {
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "number": {
+            "type": "integer",
+            "description": "Current page (zero-based)"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "numberOfElements": {
+            "type": "integer"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceType": {
+        "type": "string",
+        "enum": [
+          "CENSUS",
+          "BOOK",
+          "ARTICLE",
+          "GOVERNMENT_RECORD",
+          "ORAL_HISTORY",
+          "WEBSITE",
+          "OTHER"
+        ]
+      },
+      "PopulationStatus": {
+        "type": "string",
+        "enum": [
+          "UNVERIFIED",
+          "VERIFIED",
+          "DISPUTED"
+        ]
+      },
+      "LandmarkType": {
+        "type": "string",
+        "enum": [
+          "HERITAGE_SITE",
+          "ARCHAEOLOGICAL_SITE",
+          "TRADITIONAL_BUILDING",
+          "SPRING",
+          "RELIGIOUS_SITE",
+          "VIEWPOINT",
+          "OTHER"
+        ]
+      },
+      "CulturalCharacteristicType": {
+        "type": "string",
+        "enum": [
+          "TRADITIONAL_CRAFT",
+          "TRADITIONAL_FOOD",
+          "AGRICULTURAL_PRACTICE",
+          "CUSTOM",
+          "OTHER"
+        ]
+      },
+      "SourceRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "sourceType"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "sourceType": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "publicationYear": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 2100,
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^https?://.+",
+            "nullable": true
+          }
+        }
+      },
+      "SourceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sourceType": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "author": {
+            "type": "string",
+            "nullable": true
+          },
+          "publisher": {
+            "type": "string",
+            "nullable": true
+          },
+          "publicationYear": {
+            "type": "integer",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PopulationRecordRequest": {
+        "type": "object",
+        "required": [
+          "population",
+          "referenceYear",
+          "sourceId"
+        ],
+        "properties": {
+          "population": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "referenceYear": {
+            "type": "integer",
+            "minimum": 1500,
+            "description": "Cannot be in the future"
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          }
+        }
+      },
+      "PopulationRecordResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "population": {
+            "type": "integer"
+          },
+          "referenceYear": {
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceResponse"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PopulationStatus"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "verifiedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "LatestPopulationResponse": {
+        "type": "object",
+        "properties": {
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageName": {
+            "type": "string"
+          },
+          "population": {
+            "type": "integer"
+          },
+          "referenceYear": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "description": "UNVERIFIED, VERIFIED or DISPUTED"
+          }
+        }
+      },
+      "VillageHistoryRequest": {
+        "type": "object",
+        "required": [
+          "overview"
+        ],
+        "properties": {
+          "overview": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "VillageHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "overview": {
+            "type": "string"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceResponse"
+              }
+            ],
+            "type": "null"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "HistoricalEventRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "startYear"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "startYear": {
+            "type": "integer",
+            "minimum": -5000,
+            "maximum": 2100
+          },
+          "endYear": {
+            "type": "integer",
+            "minimum": -5000,
+            "maximum": 2100,
+            "description": "Cannot be before startYear",
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "HistoricalEventResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "startYear": {
+            "type": "integer"
+          },
+          "endYear": {
+            "type": "integer",
+            "nullable": true
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceResponse"
+              }
+            ],
+            "type": "null"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "LandmarkRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "landmarkType"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "landmarkType": {
+            "$ref": "#/components/schemas/LandmarkType"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "minimum": -90,
+            "maximum": 90,
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "minimum": -180,
+            "maximum": 180,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "LandmarkResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "landmarkType": {
+            "$ref": "#/components/schemas/LandmarkType"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceResponse"
+              }
+            ],
+            "type": "null"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "CulturalCharacteristicRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "characteristicType"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "characteristicType": {
+            "$ref": "#/components/schemas/CulturalCharacteristicType"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "nullable": true
+          }
+        }
+      },
+      "CulturalCharacteristicResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "characteristicType": {
+            "$ref": "#/components/schemas/CulturalCharacteristicType"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "AuditLogResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "action": {
+            "type": "string",
+            "description": "CREATED, UPDATED, DELETED, VERIFIED ..."
+          },
+          "performedBy": {
+            "type": "string"
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Validation error, malformed JSON, unknown enum value or invalid page parameters",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "validation": {
+                "summary": "validation",
+                "value": {
+                  "error": "Population cannot be negative"
+                }
+              },
+              "malformed": {
+                "summary": "malformed",
+                "value": {
+                  "error": "Malformed request body or invalid field value"
+                }
+              },
+              "coordinates": {
+                "summary": "coordinates",
+                "value": {
+                  "error": "Latitude and longitude must be provided together"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid JWT (no JSON body)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The role is not allowed to perform this action",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "Success": {
+                "summary": "Success",
+                "value": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Village, source, record or resource not found, or the village is not visible to the user",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "Success": {
+                "summary": "Success",
+                "value": {
+                  "error": "Village not found: 999"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The village is not DRAFT or REJECTED",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "Success": {
+                "summary": "Success",
+                "value": {
+                  "error": "Only DRAFT or REJECTED villages can be modified"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth1": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "VillageId": {
+        "name": "villageId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "example": 1
+      },
+      "RecordId": {
+        "name": "recordId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "SourceId": {
+        "name": "sourceId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "description": "Zero-based page number",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    }
+  },
+  "servers": [],
+  "security": [
+    {
+      "bearerAuth1": []
+    }
+  ]
+}

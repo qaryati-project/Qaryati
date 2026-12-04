@@ -1,0 +1,3065 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Default module",
+    "description": "Authentication and user role management for Qaryati – Palestinian Villages Knowledge Platform.\nRegister creates a USER account. Login returns a signed JWT as plain text, valid for one hour.\nSend the token in the Authorization header as Bearer <token> when calling protected endpoints.\nRoles are loaded from the database when authenticated requests are processed.\nUse an isolated local test database for write operations during API testing.\n",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Admin & User Management"
+    },
+    {
+      "name": "Geography & Nearby Places"
+    },
+    {
+      "name": "Economic Activities"
+    },
+    {
+      "name": "Public Facilities"
+    },
+    {
+      "name": "Village Core Management"
+    },
+    {
+      "name": "Village Workflow"
+    },
+    {
+      "name": "Geography"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "summary": "Register a new user",
+        "deprecated": false,
+        "description": "Creates an account with the default USER role. Passwords are hashed using BCrypt. Usernames and email addresses must be unique.",
+        "operationId": "registerUser",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              },
+              "example": {
+                "username": "example_user",
+                "email": "example_user@example.com",
+                "password": "ExamplePassword123!"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "User registered successfully",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "User registered successfully: example_user"
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid fields or malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "shortPassword": {
+                    "summary": "shortPassword",
+                    "value": {
+                      "error": "Password must be at least 8 characters"
+                    }
+                  },
+                  "malformedBody": {
+                    "summary": "malformedBody",
+                    "value": {
+                      "error": "Malformed request body or invalid field value"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Username or email already registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "duplicateUsername": {
+                    "summary": "duplicateUsername",
+                    "value": {
+                      "error": "Username is already taken"
+                    }
+                  },
+                  "duplicateEmail": {
+                    "summary": "duplicateEmail",
+                    "value": {
+                      "error": "Email is already registered"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Log in and obtain a JWT",
+        "deprecated": false,
+        "description": "Validates username and password. Returns a signed JWT as a raw string, not a JSON object. Token lifetime is one hour.",
+        "operationId": "loginUser",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "username": "example_user",
+                "password": "ExamplePassword123!"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Signed JWT (placeholder example, not a usable token)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "<JWT_TOKEN>"
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid fields or malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Malformed request body or invalid field value"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Invalid username or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Invalid username or password"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/admin/users/{userId}/role": {
+      "put": {
+        "summary": "Change a user's role",
+        "deprecated": false,
+        "description": "Requires ADMIN role. Allowed assignments are USER, EDITOR and VERIFIER.\nAssigning ADMIN or changing one's own role is not permitted.\nAn actual role change is recorded in the audit log with the actor, timestamp, target user ID, and old and new roles, within the same transaction.\n",
+        "operationId": "changeUserRole",
+        "tags": [
+          "Admin & User Management"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "Target user's database ID",
+            "required": true,
+            "example": 25,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRoleRequest"
+              },
+              "example": {
+                "role": "EDITOR"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated user summary (does not expose password)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleResponse"
+                },
+                "example": {
+                  "id": 25,
+                  "username": "example_user",
+                  "role": "EDITOR"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid role assignment, missing user, self-role change, or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidRole": {
+                    "summary": "invalidRole",
+                    "value": {
+                      "error": "Invalid role assignment"
+                    }
+                  },
+                  "selfChange": {
+                    "summary": "selfChange",
+                    "value": {
+                      "error": "You cannot change your own role"
+                    }
+                  },
+                  "missingUser": {
+                    "summary": "missingUser",
+                    "value": {
+                      "error": "User not found"
+                    }
+                  },
+                  "malformedBody": {
+                    "summary": "malformedBody",
+                    "value": {
+                      "error": "Malformed request body or invalid field value"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT. Security-layer response body is not guaranteed to follow the controller error schema.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Authenticated user lacks the ADMIN role. Method-level access denial uses the error schema below; security-layer responses may differ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/nearby-places": {
+      "get": {
+        "summary": "Nearby Places",
+        "deprecated": false,
+        "description": "Retrieves a list of nearby places associated with a specific village.\n\n**Authentication:** JWT Bearer Token is required.\n\n**Access Control:**\n- USER: Can retrieve nearby places only for approved villages.\n- ADMIN, EDITOR, VERIFIER: Can retrieve nearby places regardless of village status.\n\n**Behavior:**\n- Returns a list of nearby places, including their ID, name, type, and direction.\n- Returns an empty array if the village has no nearby places.\n- Returns HTTP 404 if the village does not exist or is not visible to the authenticated user.\n- Returns HTTP 401 if authentication is missing or invalid.\n\n**Request Body:** Not required.\n\n**Content Type:** application/json.",
+        "operationId": "getNearbyPlaces",
+        "tags": [
+          "Geography & Nearby Places",
+          "Geography"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "The unique identifier of the village.",
+            "required": true,
+            "example": 3,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Unique identifier of the nearby place."
+                      },
+                      "placeName": {
+                        "type": "string",
+                        "description": "Name of the nearby place."
+                      },
+                      "placeType": {
+                        "type": "string",
+                        "description": "Type of the nearby place."
+                      },
+                      "direction": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "description": "Direction relative to the village.",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "placeName",
+                      "placeType",
+                      "direction"
+                    ]
+                  }
+                },
+                "example": [
+                  {
+                    "id": 3,
+                    "placeName": "Approved Test City",
+                    "placeType": "CITY",
+                    "direction": "North"
+                  }
+                ]
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Authentication is missing or invalid. A valid JWT Bearer token is required.",
+            "headers": {}
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Error message explaining why the village could not be found or accessed."
+                    }
+                  },
+                  "title": "",
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Village not found: 4"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add Nearby Place",
+        "deprecated": false,
+        "description": "Creates a new nearby place associated with an existing village.\n\n**Authentication:** JWT Bearer Token is required.\n\n**Permissions:**\n- ADMIN and EDITOR: Allowed to add nearby places.\n- USER and VERIFIER: Not allowed.\n\n**Behavior:**\n- Returns HTTP 201 when the nearby place is successfully created.\n- Returns HTTP 400 for invalid request data.\n- Returns HTTP 401 if authentication is missing or invalid.\n- Returns HTTP 403 if the user has insufficient permissions.\n- Returns HTTP 404 if the village does not exist.\n\n**Content Type:** application/json.",
+        "operationId": "addNearbyPlace",
+        "tags": [
+          "Geography & Nearby Places",
+          "Geography"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "The unique identifier of the village.",
+            "required": true,
+            "example": 3,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "placeName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "\\S",
+                    "description": "Name of the nearby place. Must not be blank."
+                  },
+                  "placeType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 30,
+                    "pattern": "\\S",
+                    "description": "Type of the nearby place, such as CITY or VILLAGE. Must not be blank."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "Optional direction of the nearby place.",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "placeName",
+                  "placeType"
+                ]
+              },
+              "examples": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Unique ID of the nearby place."
+                    },
+                    "placeName": {
+                      "type": "string",
+                      "description": "Name of the nearby place."
+                    },
+                    "placeType": {
+                      "type": "string",
+                      "description": "Type of the nearby place."
+                    },
+                    "direction": {
+                      "type": "string",
+                      "description": "Direction of the nearby place."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "placeName",
+                    "placeType",
+                    "direction"
+                  ]
+                },
+                "example": {
+                  "id": 1,
+                  "placeName": "Nablus",
+                  "placeType": "CITY",
+                  "direction": "North"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Validation error or invalid request message."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Malformed request body or invalid field value"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Authentication is required. The JWT token is missing or invalid.",
+            "headers": {}
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Access denied error message."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Village not found error message."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Village not found: 999"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/economic-activities": {
+      "get": {
+        "summary": "List Economic Activities",
+        "deprecated": false,
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages.",
+        "operationId": "listEconomicActivitys",
+        "tags": [
+          "Economic Activities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 74,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Optional exact type filter",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AGRICULTURAL_PRODUCT",
+                "CROP",
+                "CRAFT",
+                "INDUSTRY",
+                "OTHER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EconomicActivityResponse"
+                  }
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/economic-activitiesmic-activities": {
+      "post": {
+        "summary": "Create economic activity",
+        "deprecated": false,
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED.",
+        "operationId": "createEconomicActivity",
+        "tags": [
+          "Economic Activities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EconomicActivityRequest"
+              },
+              "example": {
+                "nameAr": "زراعة الزيتون",
+                "nameEn": "Olive Cultivation",
+                "activityType": "CROP",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicActivityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification).",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/villages/{villageId}/economic-activities/{activityId}": {
+      "get": {
+        "summary": "Get economic activity",
+        "deprecated": false,
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages. Record must belong to the specified village.",
+        "operationId": "getEconomicActivity",
+        "tags": [
+          "Economic Activities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 74,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 18,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicActivityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/economic-activities/{activityId}": {
+      "put": {
+        "summary": "Update economic activity",
+        "deprecated": false,
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "operationId": "updateEconomicActivity",
+        "tags": [
+          "Economic Activities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EconomicActivityRequest"
+              },
+              "example": {
+                "nameAr": "زراعة الزيتون",
+                "nameEn": "Olive Cultivation",
+                "activityType": "CROP",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicActivityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "زراعة الزيتون",
+                  "nameEn": "Olive Cultivation",
+                  "activityType": "CROP",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification).",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete economic activity",
+        "deprecated": false,
+        "description": "ADMIN only. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "operationId": "deleteEconomicActivity",
+        "tags": [
+          "Economic Activities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification).",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/public-facilities": {
+      "get": {
+        "summary": "List Public Facilities",
+        "deprecated": false,
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages.",
+        "operationId": "listPublicFacilitys",
+        "tags": [
+          "Public Facilities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 74,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Optional exact type filter",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SCHOOL",
+                "CLINIC",
+                "LIBRARY",
+                "COMMUNITY_CENTER",
+                "PARK",
+                "SPORTS_FACILITY",
+                "OTHER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicFacilityResponse"
+                  }
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create public facility",
+        "deprecated": false,
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED.",
+        "operationId": "createPublicFacility",
+        "tags": [
+          "Public Facilities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 74,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicFacilityRequest"
+              },
+              "example": {
+                "nameAr": "مدرسة القرية",
+                "nameEn": "Village School",
+                "facilityType": "SCHOOL",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicFacilityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification).",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}/public-facilities/{facilityId}": {
+      "get": {
+        "summary": "Get public facility",
+        "deprecated": false,
+        "description": "USER, EDITOR, VERIFIER or ADMIN. USER can only see approved villages. Record must belong to the specified village.",
+        "operationId": "getPublicFacility",
+        "tags": [
+          "Public Facilities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicFacilityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update public facility",
+        "deprecated": false,
+        "description": "ADMIN or EDITOR. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "operationId": "updatePublicFacility",
+        "tags": [
+          "Public Facilities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 74,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "example": 18,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicFacilityRequest"
+              },
+              "example": {
+                "nameAr": "مدرسة القرية",
+                "nameEn": "Village School",
+                "facilityType": "SCHOOL",
+                "description": "Example village information",
+                "sourceId": null
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicFacilityResponse"
+                },
+                "example": {
+                  "id": 18,
+                  "villageId": 74,
+                  "nameAr": "مدرسة القرية",
+                  "nameEn": "Village School",
+                  "facilityType": "SCHOOL",
+                  "description": "Example village information",
+                  "sourceId": null,
+                  "createdBy": "core_admin",
+                  "createdAt": "2026-12-02T15:31:49Z",
+                  "updatedBy": null,
+                  "updatedAt": "2026-12-02T15:31:49Z"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Arabic name is required"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification).",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete public facility",
+        "deprecated": false,
+        "description": "ADMIN only. Village must be DRAFT or REJECTED. Record must belong to the specified village.",
+        "operationId": "deletePublicFacility",
+        "tags": [
+          "Public Facilities"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "headers": {}
+          },
+          "404": {
+            "description": "Village, record or referenced source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "default": {
+            "description": "Other error, including village workflow restrictions (exact status requires verification).",
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages": {
+      "get": {
+        "summary": "List and search villages",
+        "deprecated": false,
+        "description": "Returns a page. Regular users see APPROVED villages only. Allowed roles: ADMIN, EDITOR, VERIFIER, USER.",
+        "operationId": "getVillages",
+        "tags": [
+          "Village Core Management"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Search Arabic, English and old names.",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "governorate",
+            "in": "query",
+            "description": "Filter by governorate.",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page number.",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size.",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Sorting field.",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nameAr",
+                "nameEn",
+                "governorate",
+                "createdAt"
+              ],
+              "default": "nameAr"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "desc (case insensitive) selects descending; all other values select ascending.",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillagePage"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create village",
+        "deprecated": false,
+        "description": "Creates a DRAFT village. Slug must be unique. Geocoding is attempted when both coordinates are absent. Allowed roles: ADMIN, EDITOR.",
+        "operationId": "createVillage",
+        "tags": [
+          "Village Core Management"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VillageRequest"
+              },
+              "example": {
+                "nameAr": "قرية تجريبية",
+                "nameEn": "Example Village",
+                "slug": "example-village",
+                "governorate": "Bethlehem",
+                "description": "Illustrative request only"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{villageId}": {
+      "get": {
+        "summary": "Get village details",
+        "deprecated": false,
+        "description": "Regular users receive 404 for villages that are not APPROVED. Allowed roles: ADMIN, EDITOR, VERIFIER, USER.",
+        "operationId": "getVillageById",
+        "tags": [
+          "Village Core Management"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update village",
+        "deprecated": false,
+        "description": "Replaces editable fields of a DRAFT or REJECTED village; preserves status. Slug must be unique. Allowed roles: ADMIN, EDITOR.",
+        "operationId": "updateVillage",
+        "tags": [
+          "Village Core Management"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VillageRequest"
+              },
+              "example": {
+                "nameAr": "قرية تجريبية",
+                "nameEn": "Example Village",
+                "slug": "example-village",
+                "governorate": "Bethlehem",
+                "description": "Illustrative request only"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Operation not allowed in the current village status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete village",
+        "deprecated": false,
+        "description": "Deletes only DRAFT or REJECTED villages. Use a disposable local test record when testing. Allowed roles: ADMIN.",
+        "operationId": "deleteVillage",
+        "tags": [
+          "Village Core Management"
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Operation not allowed in the current village status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{id}/submit-for-review": {
+      "post": {
+        "summary": "Submit village for review",
+        "deprecated": false,
+        "description": "Transitions DRAFT to PENDING_REVIEW. No request body. Invalid status returns 409. Allowed roles: ADMIN, EDITOR.",
+        "operationId": "submitForReview",
+        "tags": [
+          "Village Workflow"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Operation not allowed in the current village status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{id}/approve": {
+      "post": {
+        "summary": "Approve village",
+        "deprecated": false,
+        "description": "Transitions PENDING_REVIEW to APPROVED. No request body. Invalid status returns 409. Allowed roles: ADMIN, VERIFIER.",
+        "operationId": "approveVillage",
+        "tags": [
+          "Village Workflow"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Operation not allowed in the current village status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{id}/reject": {
+      "post": {
+        "summary": "Reject village",
+        "deprecated": false,
+        "description": "Transitions PENDING_REVIEW to REJECTED. No request body. Invalid status returns 409. Allowed roles: ADMIN, VERIFIER.",
+        "operationId": "rejectVillage",
+        "tags": [
+          "Village Workflow"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Operation not allowed in the current village status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/villages/{id}/return-to-draft": {
+      "post": {
+        "summary": "Return village to draft",
+        "deprecated": false,
+        "description": "Transitions REJECTED to DRAFT. No request body. Invalid status returns 409. Allowed roles: ADMIN, EDITOR.",
+        "operationId": "returnToDraft",
+        "tags": [
+          "Village Workflow"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Village identifier",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Village"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "400": {
+            "description": "Invalid request or validation failure; framework binding errors may have a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Village slug already exists"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "401": {
+            "description": "Missing, invalid or expired authentication. Response body may vary.",
+            "headers": {}
+          },
+          "403": {
+            "description": "Insufficient permissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You do not have permission to perform this action"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "404": {
+            "description": "Village not found or not visible to the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          },
+          "409": {
+            "description": "Operation not allowed in the current village status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Must not be blank"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Must not be blank and must be a valid email address"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "writeOnly": true,
+            "description": "Must not be blank"
+          }
+        }
+      },
+      "VillageRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "slug",
+          "governorate"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 220,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldNames": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameOrigin": {
+            "type": "string",
+            "nullable": true
+          },
+          "governorate": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "municipality": {
+            "type": "string",
+            "maxLength": 150,
+            "nullable": true
+          },
+          "locationDescription": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "nullable": true
+          }
+        },
+        "example": {
+          "nameAr": "قرية تجريبية",
+          "nameEn": "Example Village",
+          "slug": "example-village",
+          "governorate": "Bethlehem",
+          "description": "Illustrative request only"
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Must not be blank"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "writeOnly": true,
+            "description": "Must not be blank"
+          }
+        }
+      },
+      "EconomicActivityRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "activityType"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "activityType": {
+            "type": "string",
+            "enum": [
+              "AGRICULTURAL_PRODUCT",
+              "CROP",
+              "CRAFT",
+              "INDUSTRY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional existing source ID",
+            "nullable": true
+          }
+        },
+        "example": {
+          "nameAr": "زراعة الزيتون",
+          "nameEn": "Olive Cultivation",
+          "activityType": "CROP",
+          "description": "Example village information",
+          "sourceId": null
+        }
+      },
+      "Village": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 220,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldNames": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameOrigin": {
+            "type": "string",
+            "nullable": true
+          },
+          "governorate": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "municipality": {
+            "type": "string",
+            "maxLength": 150,
+            "nullable": true
+          },
+          "locationDescription": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "nullable": true
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_REVIEW",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "readOnly": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "ChangeRoleRequest": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "EDITOR",
+              "VERIFIER"
+            ]
+          }
+        }
+      },
+      "EconomicActivityResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "activityType": {
+            "type": "string",
+            "enum": [
+              "AGRICULTURAL_PRODUCT",
+              "CROP",
+              "CRAFT",
+              "INDUSTRY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional existing source ID",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "id": 18,
+          "villageId": 74,
+          "nameAr": "زراعة الزيتون",
+          "nameEn": "Olive Cultivation",
+          "activityType": "CROP",
+          "description": "Example village information",
+          "sourceId": null,
+          "createdBy": "core_admin",
+          "createdAt": "2026-12-02T15:31:49Z",
+          "updatedBy": null,
+          "updatedAt": "2026-12-02T15:31:49Z"
+        }
+      },
+      "VillagePage": {
+        "type": "object",
+        "description": "Spring Data page; additional serialization metadata may be present.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Village"
+            }
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UserRoleResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN",
+              "EDITOR",
+              "VERIFIER"
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicFacilityRequest": {
+        "type": "object",
+        "required": [
+          "nameAr",
+          "facilityType"
+        ],
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "facilityType": {
+            "type": "string",
+            "enum": [
+              "SCHOOL",
+              "CLINIC",
+              "LIBRARY",
+              "COMMUNITY_CENTER",
+              "PARK",
+              "SPORTS_FACILITY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional existing source ID",
+            "nullable": true
+          }
+        },
+        "example": {
+          "nameAr": "مدرسة القرية",
+          "nameEn": "Village School",
+          "facilityType": "SCHOOL",
+          "description": "Example village information",
+          "sourceId": null
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicFacilityResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nameAr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Required, nonblank Arabic name"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
+          },
+          "facilityType": {
+            "type": "string",
+            "enum": [
+              "SCHOOL",
+              "CLINIC",
+              "LIBRARY",
+              "COMMUNITY_CENTER",
+              "PARK",
+              "SPORTS_FACILITY",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional existing source ID",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "id": 18,
+          "villageId": 74,
+          "nameAr": "مدرسة القرية",
+          "nameEn": "Village School",
+          "facilityType": "SCHOOL",
+          "description": "Example village information",
+          "sourceId": null,
+          "createdBy": "core_admin",
+          "createdAt": "2026-12-02T15:31:49Z",
+          "updatedBy": null,
+          "updatedAt": "2026-12-02T15:31:49Z"
+        }
+      }
+    },
+    "responses": {},
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "servers": [],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

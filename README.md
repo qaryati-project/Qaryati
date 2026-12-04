@@ -1,10 +1,10 @@
-﻿# Qaryati – Palestinian Villages Knowledge Platform
+# Qaryati – Palestinian Villages Knowledge Platform
 
 ## 1. Project Overview
 
 Qaryati is a web-based platform developed to document Palestinian villages and preserve their history, culture, and heritage.
 
-The platform provides structured information about villages, including their geographical locations, population records, historical events, landmarks, and related sources.
+The platform provides structured information about villages, including their geographical locations, population records, historical events, landmarks, agricultural and economic activities, public facilities, cultural characteristics, and related sources.
 
 The main goal is to collect village information in one platform while maintaining data quality, security, historical records, and reliable sources.
 
@@ -54,6 +54,7 @@ This project was developed as part of the Advanced Software Engineering course u
 - Mockito
 - Spring Boot Test
 - MockMvc
+- k6
 - Apidog
 - OpenAPI
 - Git and GitHub
@@ -95,6 +96,13 @@ The complete architecture diagram, layer responsibilities, architectural trade-o
 - Village search and filtering.
 - Village review and approval workflow.
 
+### Economy, Public Facilities and Culture
+
+- Village-scoped agricultural and economic activity records.
+- Public facilities and community services.
+- Cultural characteristics, including traditional agricultural practices.
+- Source references and role-based write access for these resources.
+
 ### Geography
 
 - Village coordinates.
@@ -130,6 +138,7 @@ The complete architecture diagram, layer responsibilities, architectural trade-o
 - Landmarks.
 - Photo gallery.
 - Maps and nearby places.
+- Economic activities, public facilities, and cultural characteristics.
 
 ## 6. Authentication and Authorization
 
@@ -166,13 +175,17 @@ The main workflow is:
 
 DRAFT → PENDING_REVIEW → APPROVED
 
-A village may also be rejected during the review process.
+A village may also be rejected during the review process:
+
+PENDING_REVIEW → REJECTED → DRAFT
+
+ADMIN and EDITOR can return rejected villages to DRAFT. There is no transition from APPROVED back to DRAFT in the current workflow.
 
 ADMIN and EDITOR can submit villages for review. ADMIN and VERIFIER can approve or reject them.
 
 Regular users can only access approved villages.
 
-For the population, history, and landmark modules, editing is allowed only while the village is in DRAFT or REJECTED status.
+Village core updates and writes to village-scoped population, history, landmark, economic activity, public facility and cultural characteristic resources are restricted to DRAFT or REJECTED villages, subject to the corresponding role permissions. Only ADMIN can delete a village, and only in DRAFT or REJECTED status.
 
 ## 8. Database
 
@@ -180,7 +193,7 @@ The application uses PostgreSQL as its relational database.
 
 A shared database named `qaryati_db` is hosted on Neon Cloud, allowing team members to work with the same project data.
 
-Flyway is used to manage database schema changes and maintain consistent database versions.
+Flyway is used to manage database schema changes and maintain consistent database versions. Migration V17 (village search indexes) was successfully applied to the shared Neon database on December 4, 2026. All four new search indexes were confirmed, and the existing six village records retained their status counts during the migration.
 
 Database credentials are configured using environment variables and are not included in the source code.
 
@@ -201,7 +214,11 @@ The ERD for population, sources, history, landmarks, and audit records is availa
 
 [Part 4 ERD](docs/erd-part4.md)
 
-The complete project ERD will be added after final team integration.
+The complete project ERD is available in:
+
+- [ERD documentation](docs/erd/README.md)
+- [ERD diagram (PNG)](docs/erd/Qaryati-ERD.png)
+- [Editable ERD (Draw.io)](docs/erd/Qaryati-ERD.drawio)
 
 ### Seed Data
 
@@ -209,7 +226,7 @@ Initial demonstration data was added to the shared database using SQL.
 
 The data includes Palestinian villages, historical information, population records, sources, landmarks, and nearby places.
 
-Direct SQL insertion is used for preparing demonstration data and is not considered evidence of API testing or application-level audit logging.
+Direct SQL insertion is used for preparing demonstration data and is not considered evidence of API testing or application-level audit logging. Additional Battir records were created through authenticated application APIs, and Battir was submitted for review and approved through the workflow. As of December 4, 2026, the shared demonstration database contains two approved villages (Battir and Sebastia) and four draft villages.
 
 ## 9. Data Quality and Provenance
 
@@ -246,7 +263,7 @@ Audit records include:
 - Date and time.
 - Change details.
 
-Audit logging is implemented for sources, population records, historical overviews, historical events, landmarks, and user role changes.
+Audit logging is implemented for supported changes to sources, population records, historical overviews, historical events, landmarks, economic activities, public facilities, cultural characteristics, and user role changes. This does not imply that every application operation is audited; village core and village workflow services do not currently record audit entries in their shown implementations.
 
 The audit entry is saved in the same transaction as the corresponding application change.
 
@@ -380,7 +397,17 @@ Authentication and administration OpenAPI specification:
 
 [OpenAPI Documentation](docs/api/qaryati-auth-openapi.yaml)
 
-The complete API documentation is being collected in the shared Qaryati API Documentation project on Apidog.
+The shared Qaryati API Documentation project on Apidog contains 52 documented business endpoints across two modules. Exported OpenAPI specifications are included in the repository so the documentation can also be accessed without an Apidog account.
+
+| Specification | Scope |
+|---|---|
+| [Core API](docs/api/qaryati-core-api-openapi.json) | 24 endpoints: authentication, administration, geography, economic activities, public facilities, village management and workflow |
+| [Heritage API](docs/api/qaryati-heritage-api-openapi.json) | 28 endpoints: sources, population, history, historical events, landmarks, cultural characteristics and audit log |
+| [Authentication and Administration](docs/api/qaryati-auth-openapi.yaml) | Original focused specification |
+| [Economic Activities and Public Facilities](docs/api/Qaryati-Village-Core-OpenAPI.json) | Original focused specification |
+| [Village Management and Workflow](docs/api/qaryati-village-management-openapi.json) | Nine village core and workflow endpoints |
+
+The focused specifications overlap with the two module exports and are not additional endpoints. The internal `/api/test` endpoint is retained for JWT integration testing and is not counted as a business endpoint.
 
 ### Error Handling
 
@@ -388,6 +415,7 @@ The complete API documentation is being collected in the shared Qaryati API Docu
 |---|---|
 | 200 | Successful request |
 | 201 | Resource created |
+| 204 | Successful request with no response body |
 | 400 | Invalid request or validation error |
 | 401 | Authentication required or invalid credentials |
 | 403 | Insufficient permissions |
@@ -447,7 +475,7 @@ Test execution date: November 30, 2026.
 
 These results were obtained before the Docker and geography updates were integrated.
 
-### Latest Documented Post-Merge Results
+### Earlier Documented Post-Merge Results
 
 Following the integration of the Docker and geography updates in Pull Request #16, the team documented the following results:
 
@@ -463,11 +491,27 @@ Following the integration of the Docker and geography updates in Pull Request #1
 
 Detailed verification results are available in the [Architecture Documentation](docs/architecture.md) and [Deployment Guide](docs/deployment.md).
 
-The complete test suite must be executed again after all remaining team features are integrated.
+### Final Backend Test Results
+
+The full Maven test suite was executed on December 4, 2026, after the integrated feature changes and V17, using the isolated local PostgreSQL test database.
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+| Metric | Result |
+|---|---|
+| Total Tests | 166 |
+| Passed | 166 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Build Status | SUCCESS |
+| Execution Time | 51.158 seconds |
 
 ### Frontend Testing
 
-The production frontend build completed successfully.
+The production frontend build completed successfully on December 4, 2026 (46 modules transformed, 326 ms).
 
 The following features were also tested manually:
 
@@ -477,6 +521,7 @@ The following features were also tested manually:
 - Protected routes.
 - Navigation after authentication.
 - Connection to the shared Neon database.
+- Approved village visibility for a regular user: Battir and Sebastia were displayed, while four draft villages were not listed.
 
 ## 17. Performance Testing
 
@@ -485,7 +530,7 @@ Performance was evaluated with k6 on a local database of 30,000 villages and 125
 population records: a read-heavy scenario (village search, filter, details) and an
 authenticated write scenario (population records). The read scenario exposed one bottleneck:
 the pagination count query of the name search scanned the whole `villages` table. Trigram
-indexes (migration `V17`) fixed it.
+indexes (migration `V17`) reduced the cost of the count query.
 
 | Read scenario | Before | After |
 |---|---|---|
@@ -493,6 +538,8 @@ indexes (migration `V17`) fixed it.
 | p95 latency | 5.67 s | 954 ms |
 | Throughput | 3.78 req/s | 24.1 req/s |
 | Error rate | 0% | 0% |
+
+The improved read p95 of 954 ms remains above the 800 ms target. The reported runs are local measurements, not production benchmarks; the write scenario changes should not be attributed to the search indexes.
 
 Full report, `EXPLAIN` plans, the write scenario and limitations:
 [docs/performance-report.md](docs/performance-report.md). Scripts and raw results are in `perf/`.
@@ -507,6 +554,7 @@ The following Architecture Decision Records document important design decisions:
 - [ADR-004: Economic Activities and Public Facilities](docs/adr/ADR-004-economic-activities-and-public-facilities.md)
 - [ADR-005: Village-scoped REST Resources](docs/adr/ADR-005-village-scoped-rest-resources.md)
 - [ADR-007: Trigram Indexes for Village Search](docs/adr/ADR-007-village-search-trigram-indexes.md)
+
 ## 19. Security Considerations
 
 - Passwords are hashed using BCrypt.
@@ -535,7 +583,7 @@ Village information is collected from historical, geographical, and statistical 
 
 The project stores source references to support data provenance.
 
-Image attribution and reuse permissions must be reviewed before the final release.
+Battir image attribution is documented in [Image Credits](frontend/IMAGE_CREDITS.md). Image reuse permissions and attribution for other existing images still require review before a public release.
 
 ## 22. Conclusion
 
@@ -543,4 +591,4 @@ Qaryati provides a structured platform for documenting Palestinian villages and 
 
 The project applies software engineering concepts such as layered architecture, REST API design, authentication, authorization, database migrations, data provenance, audit logging, automated testing, and team collaboration.
 
-The remaining team modules and final deployment and performance documentation will be integrated before the final submission.
+The integrated application includes the village core and workflow, geography, population and provenance, history and heritage, economic activities, public facilities, cultural characteristics, authentication, and a React frontend. The repository includes deployment documentation, API specifications, architecture and database diagrams, design decisions, and performance evidence. The final backend test run passed all 166 tests. Remaining limitations and verification needs are noted in the relevant sections above.
