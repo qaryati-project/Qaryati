@@ -480,20 +480,22 @@ The following features were also tested manually:
 
 ## 17. Performance Testing
 
-Performance testing using k6 is being prepared to evaluate the system under read-heavy and authenticated write workloads.
 
-The final performance report will include:
+Performance was evaluated with k6 on a local database of 30,000 villages and 125,000
+population records: a read-heavy scenario (village search, filter, details) and an
+authenticated write scenario (population records). The read scenario exposed one bottleneck:
+the pagination count query of the name search scanned the whole `villages` table. Trigram
+indexes (migration `V17`) fixed it.
 
-- Test scenarios.
-- Workload configuration.
-- Response times.
-- Throughput.
-- Error rates.
-- Identified performance issues.
-- Optimization changes.
-- Before and after comparison.
+| Read scenario | Before | After |
+|---|---|---|
+| Average response time | 2.35 s | 365 ms |
+| p95 latency | 5.67 s | 954 ms |
+| Throughput | 3.78 req/s | 24.1 req/s |
+| Error rate | 0% | 0% |
 
-Actual measurements will be added after the performance tests are completed.
+Full report, `EXPLAIN` plans, the write scenario and limitations:
+[docs/performance-report.md](docs/performance-report.md). Scripts and raw results are in `perf/`.
 
 ## 18. Architecture Decision Records
 
@@ -502,7 +504,9 @@ The following Architecture Decision Records document important design decisions:
 - [ADR-001: Population Records and Conflict Strategy](docs/adr/ADR-001-population-records-and-conflict-strategy.md)
 - [ADR-002: Audit Log in the Same Transaction](docs/adr/ADR-002-audit-log-in-same-transaction.md)
 - [ADR-003: History and Landmarks Model](docs/adr/ADR-003-history-and-landmarks-model.md)
-
+- [ADR-004: Economic Activities and Public Facilities](docs/adr/ADR-004-economic-activities-and-public-facilities.md)
+- [ADR-005: Village-scoped REST Resources](docs/adr/ADR-005-village-scoped-rest-resources.md)
+- [ADR-007: Trigram Indexes for Village Search](docs/adr/ADR-007-village-search-trigram-indexes.md)
 ## 19. Security Considerations
 
 - Passwords are hashed using BCrypt.
