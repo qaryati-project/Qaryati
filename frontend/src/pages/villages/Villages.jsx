@@ -1,4 +1,3 @@
-
 import './Villages.css'
 import { useEffect, useState } from 'react'
 import { getVillages } from '../../services/villageService'
@@ -7,13 +6,18 @@ import { Link, useSearchParams } from 'react-router-dom'
 function VillageImage({ village }) {
   const [imageError, setImageError] = useState(false)
 
-  const isSebastia = Number(village.id) === 403
+  const villageImages = {
+    403: '/images/sebastia.png',
+    404: '/images/battir.jpg'
+  }
 
-  if (isSebastia && !imageError) {
+  const image = villageImages[Number(village.id)]
+
+  if (image && !imageError) {
     return (
       <img
-        src="/images/sebastia.png"
-        alt="Ancient archaeological columns in Sebastia, Palestine"
+        src={image}
+        alt={`${village.nameEn}, Palestine`}
         className="village-card-image"
         onError={() => setImageError(true)}
       />
@@ -236,9 +240,9 @@ function Villages() {
 
           <p>
             {search.trim()
-              ? 'Try a different village name or clear your search to explore all villages.'
+              ? 'Try a different village name or clear your search to explore more villages.'
               : governorate
-                ? 'Try selecting another governorate or choose All Governorates to explore more villages.'
+                ? 'Try selecting another governorate or choose All Governorates to explore all villages.'
                 : 'Our Palestinian villages will appear here soon.'}
           </p>
 

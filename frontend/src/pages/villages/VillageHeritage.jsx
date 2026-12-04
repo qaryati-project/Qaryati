@@ -33,10 +33,22 @@ const SEBASTIA_LANDMARK_IMAGES = {
   'Temple of Augustus': '/images/sebastia-temple.jpg',
 }
 
-function getLandmarkImage(villageId, landmark) {
-  if (Number(villageId) !== 403) return null
+const BATTIR_LANDMARK_IMAGES = {
+  'Historic Agricultural Terraces': '/images/battir-terraces.jpg',
+  'Ancient Irrigation Pool': '/images/battir-pool.jpg',
+  'Battir Natural Springs': '/images/battir-spring.jpg',
+}
 
-  return SEBASTIA_LANDMARK_IMAGES[landmark.nameEn] || null
+function getLandmarkImage(villageId, landmark) {
+  if (Number(villageId) === 403) {
+    return SEBASTIA_LANDMARK_IMAGES[landmark.nameEn] || null
+  }
+
+  if (Number(villageId) === 404) {
+    return BATTIR_LANDMARK_IMAGES[landmark.nameEn] || null
+  }
+
+  return null
 }
 
 function formatYear(year) {
@@ -51,7 +63,6 @@ function formatPeriod(startYear, endYear) {
   return `${formatYear(startYear)} – ${formatYear(endYear)}`
 }
 
-// One failed request must not hide the other sections.
 function settle(result, fallback) {
   return result.status === 'fulfilled'
     ? { data: result.value ?? fallback, error: '' }
@@ -70,7 +81,6 @@ function SourceLine({ source }) {
 }
 
 function VillageHeritage({ villageId }) {
-  // null while loading
   const [sections, setSections] = useState(null)
 
   useEffect(() => {
@@ -105,7 +115,9 @@ function VillageHeritage({ villageId }) {
   if (sections === null) {
     return (
       <section className="village-details-card">
-        <p role="status">Loading history, landmarks and population...</p>
+        <p role="status">
+          Loading history, landmarks and population...
+        </p>
       </section>
     )
   }
@@ -116,7 +128,6 @@ function VillageHeritage({ villageId }) {
 
   return (
     <>
-      {/* Historical overview */}
       <section className="village-details-card">
         <h3>📜 Historical Overview</h3>
 
@@ -131,12 +142,12 @@ function VillageHeritage({ villageId }) {
               .map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
+
             <SourceLine source={sections.history.data.source} />
           </>
         )}
       </section>
 
-      {/* Timeline */}
       <section className="village-details-card">
         <h3>🕰️ Historical Timeline</h3>
 
@@ -151,8 +162,13 @@ function VillageHeritage({ villageId }) {
                 <span className="heritage-timeline-period">
                   {formatPeriod(event.startYear, event.endYear)}
                 </span>
+
                 <strong>{event.title}</strong>
-                {event.description && <p>{event.description}</p>}
+
+                {event.description && (
+                  <p>{event.description}</p>
+                )}
+
                 <SourceLine source={event.source} />
               </li>
             ))}
@@ -160,75 +176,72 @@ function VillageHeritage({ villageId }) {
         )}
       </section>
 
+      <section className="village-details-card">
+        <h3>🏛️ Landmarks</h3>
 
-{/* Landmarks */}
-<section className="village-details-card">
-  <h3>🏛️ Landmarks</h3>
+        {sections.landmarks.error ? (
+          <p role="alert">{sections.landmarks.error}</p>
+        ) : sections.landmarks.data.length === 0 ? (
+          <p>No landmarks have been added yet.</p>
+        ) : (
+          <div className="heritage-landmarks-grid">
 
-  {sections.landmarks.error ? (
-    <p role="alert">{sections.landmarks.error}</p>
-  ) : sections.landmarks.data.length === 0 ? (
-    <p>No landmarks have been added yet.</p>
-  ) : (
-    <div className="heritage-landmarks-grid">
+            {sections.landmarks.data.map((landmark) => {
+              const image = getLandmarkImage(villageId, landmark)
 
-      {sections.landmarks.data.map((landmark) => {
-        const image = getLandmarkImage(villageId, landmark)
+              return (
+                <article
+                  className="heritage-landmark-card"
+                  key={landmark.id}
+                >
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={landmark.nameEn || landmark.nameAr}
+                      className="heritage-landmark-image"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div
+                      className="heritage-landmark-placeholder"
+                      aria-hidden="true"
+                    >
+                      🏛️
+                    </div>
+                  )}
 
-        return (
-          <article
-            className="heritage-landmark-card"
-            key={landmark.id}
-          >
+                  <div className="heritage-landmark-body">
 
-            {image ? (
-              <img
-                src={image}
-                alt={landmark.nameEn || landmark.nameAr}
-                className="heritage-landmark-image"
-                loading="lazy"
-              />
-            ) : (
-              <div
-                className="heritage-landmark-placeholder"
-                aria-hidden="true"
-              >
-                🏛️
-              </div>
-            )}
+                    <span className="heritage-landmark-type">
+                      {LANDMARK_LABELS[landmark.landmarkType] ||
+                        landmark.landmarkType}
+                    </span>
 
-            <div className="heritage-landmark-body">
+                    <h4>
+                      {landmark.nameEn || landmark.nameAr}
+                    </h4>
 
-              <span className="heritage-landmark-type">
-                {LANDMARK_LABELS[landmark.landmarkType] ||
-                  landmark.landmarkType}
-              </span>
+                    {landmark.nameEn && landmark.nameAr && (
+                      <p lang="ar" dir="rtl">
+                        {landmark.nameAr}
+                      </p>
+                    )}
 
-              <h4>{landmark.nameEn || landmark.nameAr}</h4>
+                    {landmark.description && (
+                      <p>{landmark.description}</p>
+                    )}
 
-              {landmark.nameEn && landmark.nameAr && (
-                <p lang="ar" dir="rtl">
-                  {landmark.nameAr}
-                </p>
-              )}
+                    <SourceLine source={landmark.source} />
 
-              {landmark.description && (
-                <p>{landmark.description}</p>
-              )}
+                  </div>
+                </article>
+              )
+            })}
 
-              <SourceLine source={landmark.source} />
+          </div>
+        )}
+      </section>
 
-            </div>
-
-          </article>
-        )
-      })}
-
-    </div>
-  )}
-</section>
-
-      {/* Population history */}
       <section className="village-details-card">
         <h3>👥 Population History</h3>
 
@@ -238,36 +251,48 @@ function VillageHeritage({ villageId }) {
           <p>No population records have been added yet.</p>
         ) : (
           <>
-  <PopulationChart records={populationRecords} />
-          <div className="heritage-table-wrapper">
-            <table className="heritage-table">
-              <thead>
-                <tr>
-                  <th>Year</th>
-                  <th>Population</th>
-                  <th>Status</th>
-                  <th>Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {populationRecords.map((record) => (
-                  <tr key={record.id}>
-                    <td>{record.referenceYear}</td>
-                    <td>{record.population.toLocaleString('en-US')}</td>
-                    <td>
-                      <span
-                        className={`heritage-status heritage-status-${record.status.toLowerCase()}`}
-                      >
-                        {STATUS_LABELS[record.status] || record.status}
-                      </span>
-                    </td>
-                    <td>{record.source ? record.source.title : '—'}</td>
+            <PopulationChart records={populationRecords} />
+
+            <div className="heritage-table-wrapper">
+              <table className="heritage-table">
+
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Population</th>
+                    <th>Status</th>
+                    <th>Source</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-               </>
+                </thead>
+
+                <tbody>
+                  {populationRecords.map((record) => (
+                    <tr key={record.id}>
+                      <td>{record.referenceYear}</td>
+
+                      <td>
+                        {record.population.toLocaleString('en-US')}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`heritage-status heritage-status-${record.status.toLowerCase()}`}
+                        >
+                          {STATUS_LABELS[record.status] ||
+                            record.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        {record.source ? record.source.title : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+
+              </table>
+            </div>
+          </>
         )}
       </section>
     </>

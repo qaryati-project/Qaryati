@@ -3,14 +3,23 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getVillageById, getNearbyPlaces } from '../../services/villageService'
 import VillageHeritage from './VillageHeritage'
+import VillageFeatures from './VillageFeatures'
 
-// Additional information for Sebastia
 const sebastiaInfo = {
   images: [
     '/images/sebastia.png',
     '/images/sebastia-columns.jpg?v=2',
     '/images/sebastia-theater.jpg',
     '/images/sebastia-ruins.jpg'
+  ]
+}
+
+const battirInfo = {
+  images: [
+    '/images/battir.jpg',
+    '/images/battir-terraces.jpg',
+    '/images/battir-landscape.jpg',
+    '/images/battir-railway.jpg'
   ]
 }
 
@@ -59,11 +68,16 @@ useEffect(() => {
 
 
   const isSebastia = Number(id) === 403
+  const isBattir = Number(id) === 404
 
-  const galleryImages = isSebastia ? sebastiaInfo.images : []
+  const galleryImages = isSebastia ? sebastiaInfo.images : isBattir ? battirInfo.images : []
 
   useEffect(() => {
-  if (selectedImage === null) return
+    setSelectedImage(null)
+  }, [id])
+
+  useEffect(() => {
+  if (selectedImage === null || galleryImages.length === 0) return
 
   function handleKeyDown(event) {
     if (event.key === 'Escape') {
@@ -175,10 +189,9 @@ function showNextImage() {
   return (
     <main className="village-details-page">
 
-      {/* Hero Section */}
       <header
         className={`village-details-hero ${
-          isSebastia ? 'sebastia-hero' : ''
+          isSebastia ? 'sebastia-hero' : isBattir ? 'battir-hero' : ''
         }`}
       >
         <div className="village-details-hero-content">
@@ -202,12 +215,10 @@ function showNextImage() {
 
       <div className="village-details-content">
 
-        {/* Back Button */}
         <Link to="/villages" className="village-details-back">
           ← Back to Villages
         </Link>
 
-        {/* About Village */}
 <section className="village-details-card">
 
   <h3>🌿 About the Village</h3>
@@ -247,7 +258,6 @@ function showNextImage() {
 
 </section>
 
-        {/* Village Information */}
         <section className="village-details-card">
 
           <h3>🏡 Village Information</h3>
@@ -295,22 +305,19 @@ function showNextImage() {
           </div>
         </section>
 
-        {/* Part 4: history, timeline, landmarks and population from the API */}
         <VillageHeritage key={id} villageId={id} />
+        <VillageFeatures villageId={id} />
 
-        {/* Additional Sebastia Information */}
-        {isSebastia && (
+        {galleryImages.length > 0 && (
           <>
 
-
-            {/* Photo Gallery */}
 <section className="village-details-card">
 
   <h3>📸 Photo Gallery</h3>
 
   <div className="village-gallery">
 
-    {sebastiaInfo.images.map((image, index) => (
+    {galleryImages.map((image, index) => (
       <button
         type="button"
         className="village-gallery-button"
@@ -320,7 +327,7 @@ function showNextImage() {
       >
         <img
           src={image}
-          alt={`Sebastia gallery image ${index + 1}`}
+          alt={`${village.nameEn} gallery image ${index + 1}`}
           loading="lazy"
         />
       </button>
@@ -333,7 +340,6 @@ function showNextImage() {
           </>
         )}
 
-       {/* Location & Map */}
 <section className="village-details-card">
 
   <h3>📍 Location & Map</h3>
@@ -380,9 +386,6 @@ function showNextImage() {
 
 </section>
 
-
-
-{/* Nearby Places */}
 <section className="village-details-card">
   <h3>📍 Nearby Places</h3>
 
@@ -409,13 +412,13 @@ function showNextImage() {
 </section>
 
 </div>
-      {/* Gallery Lightbox */}
+
 {selectedImage !== null && galleryImages.length > 0 && (
   <div
     className="village-lightbox"
     role="dialog"
     aria-modal="true"
-    aria-label="Sebastia photo gallery"
+    aria-label={`${village.nameEn} photo gallery`}
     onClick={() => setSelectedImage(null)}
   >
 
@@ -446,7 +449,7 @@ function showNextImage() {
     >
       <img
         src={galleryImages[selectedImage]}
-        alt={`Sebastia image ${selectedImage + 1}`}
+        alt={`${village.nameEn} image ${selectedImage + 1}`}
       />
 
       <p>
