@@ -10,6 +10,7 @@ import com.qaryati.qaryati.repository.PopulationRecordRepository;
 import com.qaryati.qaryati.repository.SourceRepository;
 import com.qaryati.qaryati.repository.EconomicActivityRepository;
 import com.qaryati.qaryati.repository.PublicFacilityRepository;
+import com.qaryati.qaryati.repository.CulturalCharacteristicRepository;
 import com.qaryati.qaryati.repository.VillageHistoryRepository;
 
 import org.springframework.data.domain.Page;
@@ -32,6 +33,7 @@ public class SourceService {
     private final VillageHistoryRepository villageHistoryRepository;
     private final EconomicActivityRepository economicActivityRepository;
     private final PublicFacilityRepository publicFacilityRepository;
+    private final CulturalCharacteristicRepository culturalCharacteristicRepository;
     private final AuditService auditService;
 
     public SourceService(
@@ -42,6 +44,7 @@ public class SourceService {
             VillageHistoryRepository villageHistoryRepository,
             EconomicActivityRepository economicActivityRepository,
             PublicFacilityRepository publicFacilityRepository,
+            CulturalCharacteristicRepository culturalCharacteristicRepository,
             AuditService auditService) {
 
         this.sourceRepository = sourceRepository;
@@ -51,6 +54,7 @@ public class SourceService {
         this.villageHistoryRepository = villageHistoryRepository;
         this.economicActivityRepository = economicActivityRepository;
         this.publicFacilityRepository = publicFacilityRepository;
+        this.culturalCharacteristicRepository = culturalCharacteristicRepository;
         this.auditService = auditService;
     }
 
@@ -130,7 +134,8 @@ public class SourceService {
                 || landmarkRepository.existsBySourceId(sourceId)
                 || villageHistoryRepository.existsBySourceId(sourceId)
                 || economicActivityRepository.existsBySourceId(sourceId)
-                || publicFacilityRepository.existsBySourceId(sourceId);
+                || publicFacilityRepository.existsBySourceId(sourceId)
+                || culturalCharacteristicRepository.existsBySourceId(sourceId);
     }
 
     private Source find(Long sourceId) {
