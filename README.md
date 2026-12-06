@@ -14,10 +14,10 @@ This project was developed as part of the Advanced Software Engineering course u
 
 | Member | Responsibilities |
 |---|---|
-| Member 1 | Authentication, Authorization, User Management, Frontend, and main project documentation |
-| Member 2 | Village Core, Identity, Names, Administrative Information, Agriculture, Local Economy, Public Facilities, and ERD |
-| Member 3 | Geography, External API Integration, Docker, Architecture Diagram, and Deployment |
-| Member 4 | Population, Sources, History, Heritage, Landmarks, Cultural Characteristics, and Performance Testing |
+| Tasneem Kamal | Authentication, Authorization, User Management, Frontend, and main project documentation |
+| Ghaida Soboh | Village Core, Identity, Names, Administrative Information, Agriculture, Local Economy, Public Facilities, and ERD |
+| Jood Lubbadeh | Geography, External API Integration, Docker, Architecture Diagram, and Deployment |
+| Rama Barham | Population, Sources, History, Heritage, Landmarks, Cultural Characteristics, and Performance Testing |
 
 ## 3. Technologies Used
 
